@@ -2,12 +2,12 @@ import pluginRouter from '@tanstack/eslint-plugin-router';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import harrisConfig from 'eslint-config-harris';
 import globals from 'eslint-config-harris/globals';
-import harrisUnicornConfig from 'eslint-config-harris/unicorn';
+// import harrisUnicornConfig from 'eslint-config-harris/unicorn';
 import harrisVitestConfig from 'eslint-config-harris/vitest';
 
 const eslintConfig = defineConfig([
   ...harrisConfig,
-  ...harrisUnicornConfig,
+  // ...harrisUnicornConfig,
   ...harrisVitestConfig,
   globalIgnores([
     'dist',

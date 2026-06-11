@@ -2,3 +2,5 @@ allowBuilds:
   esbuild: true
   supabase: true
   unrs-resolver: true
+overrides:
+  '@ts-fns/stdlib': link:../javascript/fp-utils
