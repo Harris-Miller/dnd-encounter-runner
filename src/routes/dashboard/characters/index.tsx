@@ -19,6 +19,7 @@ import {
 } from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import * as Arr from '@ts-fns/stdlib/array';
 import { useState } from 'react';
 import type { FC } from 'react';
 
@@ -121,7 +122,7 @@ const CharactersPage: FC = () => {
 
       {!isLoading && !isError && characters.length > 0 && (
         <Stack spacing={2}>
-          {characters.map(character => (
+          {Arr.map(characters, character => (
             <Card key={character.id} variant="outlined">
               <Box sx={{ alignItems: 'center', display: 'flex' }}>
                 <CardActionArea
