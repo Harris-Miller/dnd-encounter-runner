@@ -8,12 +8,12 @@ import { STANDARD_CONDITIONS } from '../../data/conditions';
 import type { Combatant, EffectDescriptor } from '../../types/encounterState';
 
 const isStandardCondition = (provides: EffectDescriptor[]): null | string => {
-  for (const descriptor of provides) {
-    if (descriptor.kind === 'condition') {
-      return STANDARD_CONDITIONS[descriptor.conditionId].name;
-    }
+  const found = Arr.find(provides, descriptor => descriptor.kind === 'condition');
+  if (found instanceof Error) {
+    return null;
   }
-  return null;
+
+  return STANDARD_CONDITIONS[found.conditionId].name;
 };
 
 const summarizeEffect = (provides: EffectDescriptor[], fallback: string): string => {

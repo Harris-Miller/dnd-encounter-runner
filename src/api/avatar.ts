@@ -1,3 +1,5 @@
+import * as Arr from '@ts-fns/stdlib/array';
+
 import { supabase } from '../services/supabase';
 
 import { getCachedUserProfile } from './userProfile';
@@ -16,11 +18,11 @@ export const ALLOWED_AVATAR_MIME_TYPES = ['image/gif', 'image/jpeg', 'image/png'
 export type AllowedAvatarMimeType = (typeof ALLOWED_AVATAR_MIME_TYPES)[number];
 
 const isAllowedAvatarMimeType = (mimeType: string): mimeType is AllowedAvatarMimeType =>
-  (ALLOWED_AVATAR_MIME_TYPES as readonly string[]).includes(mimeType);
+  Arr.includes(ALLOWED_AVATAR_MIME_TYPES, mimeType);
 
 export const uploadAvatar = async (file: File): Promise<string> => {
   if (!isAllowedAvatarMimeType(file.type)) {
-    throw new Error(`Avatar must be one of: ${ALLOWED_AVATAR_MIME_TYPES.join(', ')}`);
+    throw new Error(`Avatar must be one of: ${Arr.join([...ALLOWED_AVATAR_MIME_TYPES], ', ')}`);
   }
 
   // TODO: uncommented when ready to enforce again

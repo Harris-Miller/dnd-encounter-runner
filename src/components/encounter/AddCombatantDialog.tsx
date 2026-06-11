@@ -83,8 +83,9 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
   };
 
   const handleCharacterSelect = (characterId: string) => {
-    const character = characters.find(candidate => candidate.id === characterId);
-    if (character == null) return;
+    const found = Arr.find(characters, candidate => candidate.id === characterId);
+    if (found instanceof Error) return;
+    const character = found;
     setSelectedCharacterId(character.id);
     setName(character.name);
     setArmorClass(String(character.armorClass));
@@ -220,7 +221,11 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
               }}
               options={monsters}
               renderInput={params => <TextField {...params} label="Monster" />}
-              value={monsters.find(option => option.id === selectedMonsterId) ?? null}
+              value={(() => {
+                if (selectedMonsterId == null) return null;
+                const found = Arr.find(monsters, option => option.id === selectedMonsterId);
+                return found instanceof Error ? null : found;
+              })()}
             />
           )}
 

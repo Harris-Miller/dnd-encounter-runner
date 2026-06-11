@@ -15,7 +15,8 @@ import {
   Typography,
 } from '@mui/material';
 import * as Arr from '@ts-fns/stdlib/array';
-import { useState } from 'react';
+import * as Func from '@ts-fns/stdlib/function';
+import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 
 import type { EncounterState, Reminder } from '../../types/encounterState';
@@ -46,6 +47,8 @@ const REMINDER_KIND_COLOR: Record<Reminder['kind'], 'default' | 'error' | 'info'
 
 type FilterMode = 'active' | 'all';
 
+const isActiveReminder = (reminder: Reminder): boolean => !reminder.dismissed;
+
 export interface ReminderPanelProps {
   onDismissReminder: (reminderId: string) => void;
   state: EncounterState;
@@ -54,9 +57,18 @@ export interface ReminderPanelProps {
 export const ReminderPanel: FC<ReminderPanelProps> = ({ onDismissReminder, state }) => {
   const [filter, setFilter] = useState<FilterMode>('active');
 
-  const allReminders = state.reminders.toSorted((left, right) => right.ts.localeCompare(left.ts));
-  const visibleReminders = filter === 'active' ? allReminders.filter(reminder => !reminder.dismissed) : allReminders;
-  const activeCount = allReminders.filter(reminder => !reminder.dismissed).length;
+  const allReminders = useMemo(
+    () =>
+      Func.pipe(
+        state.reminders,
+        Arr.sortBy(reminder => reminder.ts),
+        Arr.reverse,
+      ),
+    [state.reminders],
+  );
+  const activeReminders = useMemo(() => Arr.filter(allReminders, isActiveReminder), [allReminders]);
+  const visibleReminders = filter === 'active' ? activeReminders : allReminders;
+  const activeCount = Arr.length(activeReminders);
 
   const handleFilterChange = (_event: unknown, next: FilterMode | null) => {
     if (next !== null) {
@@ -78,7 +90,7 @@ export const ReminderPanel: FC<ReminderPanelProps> = ({ onDismissReminder, state
           </ToggleButtonGroup>
         </Box>
 
-        {visibleReminders.length === 0 ? (
+        {Arr.isEmpty(visibleReminders) ? (
           <Alert severity={activeCount === 0 ? 'success' : 'info'}>
             {filter === 'active' ? 'No active reminders.' : 'No reminders yet.'}
           </Alert>
@@ -137,11 +149,9 @@ export const ReminderPanel: FC<ReminderPanelProps> = ({ onDismissReminder, state
           <Box sx={{ mt: 2 }}>
             <Button
               onClick={() => {
-                allReminders
-                  .filter(reminder => !reminder.dismissed)
-                  .forEach(reminder => {
-                    onDismissReminder(reminder.id);
-                  });
+                Arr.forEach(activeReminders, reminder => {
+                  onDismissReminder(reminder.id);
+                });
               }}
               size="small"
             >

@@ -4,3 +4,5 @@ allowBuilds:
   unrs-resolver: true
 minimumReleaseAgeExclude:
   - '@ts-fns/stdlib@0.2.1'
+overrides:
+  '@ts-fns/stdlib': link:../javascript/fp-utils

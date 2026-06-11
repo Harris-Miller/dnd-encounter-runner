@@ -1,3 +1,8 @@
+import * as Arr from '@ts-fns/stdlib/array';
+import * as Func from '@ts-fns/stdlib/function';
+import * as Obj from '@ts-fns/stdlib/object';
+import type { Order } from '@ts-fns/stdlib/order';
+import * as Str from '@ts-fns/stdlib/string';
 import { config } from 'dotenv';
 import postgres from 'postgres';
 
@@ -15,19 +20,21 @@ type SeededTable = (typeof SEEDED_TABLES)[number];
 type UnknownRow = Record<string, unknown>;
 
 const isRecord = (value: unknown): value is UnknownRow =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+  typeof value === 'object' && value !== null && !Arr.isArray(value);
 
-const stripTimestamps = (row: UnknownRow): UnknownRow => {
-  const next: UnknownRow = {};
-  for (const [key, value] of Object.entries(row)) {
-    if (!TIMESTAMP_COLUMNS.has(key)) {
-      next[key] = value;
-    }
-  }
-  return next;
-};
+const stripTimestamps = (row: UnknownRow): UnknownRow =>
+  Func.pipe(
+    row,
+    Obj.entries,
+    Arr.filter(([key]) => !TIMESTAMP_COLUMNS.has(key)),
+    Obj.fromEntries,
+  ) as UnknownRow;
 
-const stableStringify = (row: UnknownRow): string => JSON.stringify(row, Object.keys(row).toSorted());
+const stableStringify = (row: UnknownRow): string =>
+  JSON.stringify(
+    row,
+    Arr.sort(Obj.keys(row), (left, right) => Str.localeCompare(left, right) as Order),
+  );
 
 const normalizeRowForCompare = (row: UnknownRow): UnknownRow => {
   const asJson = structuredClone(row);
@@ -51,10 +58,10 @@ const assertRowsEqualIgnoringTimestamps = (label: string, before: UnknownRow[], 
 
 const sampleIds = async (sql: ReturnType<typeof postgres>, table: SeededTable, limit: number): Promise<string[]> => {
   const rows = await sql.unsafe(`select id from ${table} order by random() limit ${limit}`);
-  if (!Array.isArray(rows)) {
+  if (!Arr.isArray(rows)) {
     throw new TypeError(`Expected array result sampling ${table}`);
   }
-  return rows.map(r => {
+  return Arr.map(rows, r => {
     if (!isRecord(r) || typeof r.id !== 'string') {
       throw new Error(`Malformed id row from ${table}`);
     }
@@ -140,11 +147,11 @@ const compareSnapshot = async (snapshotJson: string): Promise<void> => {
       }
 
       const rawIds = parsed.idsByTable[table];
-      if (!Array.isArray(rawIds) || !rawIds.every((id): id is string => typeof id === 'string')) {
+      if (!Arr.isArray(rawIds) || !Arr.every(rawIds, (id): id is string => typeof id === 'string')) {
         throw new Error(`Snapshot ids for ${table} must be a string array`);
       }
       const rowsBefore = parsed[`${table}_rows`];
-      if (!Array.isArray(rowsBefore) || !rowsBefore.every(isRecord)) {
+      if (!Arr.isArray(rowsBefore) || !Arr.every(rowsBefore, isRecord)) {
         throw new Error(`Snapshot missing ${table}_rows array`);
       }
       const rowsAfter = await fetchRowsByIds(sql, table, rawIds);
@@ -159,13 +166,19 @@ const compareSnapshot = async (snapshotJson: string): Promise<void> => {
   }
 };
 
-const argv = process.argv.slice(2);
-if (argv.includes('--capture')) {
+const argv = Arr.drop(process.argv, 2);
+if (Arr.includes(argv, '--capture')) {
   const json = await captureSnapshot();
   console.log(json);
-} else if (argv.includes('--compare')) {
-  const pathIndex = argv.indexOf('--from-file');
-  const filePath = pathIndex === -1 ? undefined : argv[pathIndex + 1];
+} else if (Arr.includes(argv, '--compare')) {
+  const pathIndex = Arr.findIndex(argv, arg => arg === '--from-file');
+  const filePath =
+    pathIndex instanceof Error
+      ? undefined
+      : (() => {
+          const next = Arr.at(argv, pathIndex + 1);
+          return next instanceof RangeError ? undefined : next;
+        })();
   if (filePath === undefined || filePath === '') {
     throw new Error('Usage: node db/seeds/verifyDeterministicReseed.ts --compare --from-file <path.json>');
   }

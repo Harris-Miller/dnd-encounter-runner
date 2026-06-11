@@ -87,8 +87,11 @@ const CampaignsPage: FC = () => {
   };
 
   const campaigns = data ?? [];
-  const pendingDeleteCampaign =
-    pendingDeleteId == null ? null : (campaigns.find(campaign => campaign.id === pendingDeleteId) ?? null);
+  const pendingDeleteCampaign = (() => {
+    if (pendingDeleteId == null) return null;
+    const found = Arr.find(campaigns, campaign => campaign.id === pendingDeleteId);
+    return found instanceof Error ? null : found;
+  })();
 
   return (
     <Stack spacing={3}>

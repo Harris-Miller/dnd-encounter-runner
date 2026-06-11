@@ -93,7 +93,10 @@ const CampaignDetailPage: FC = () => {
   const pendingRemoveCharacter =
     pendingRemoveCharacterId == null
       ? null
-      : (characters.find(character => character.id === pendingRemoveCharacterId) ?? null);
+      : (() => {
+          const found = Arr.find(characters, character => character.id === pendingRemoveCharacterId);
+          return found instanceof Error ? null : found;
+        })();
 
   const handleRenameOpen = () => {
     setRenameDraft(campaign.name);

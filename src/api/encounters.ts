@@ -1,6 +1,7 @@
 import { mutationOptions, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { UseMutationResult } from '@tanstack/react-query';
 import * as Arr from '@ts-fns/stdlib/array';
+import * as Obj from '@ts-fns/stdlib/object';
 import { match } from 'ts-pattern';
 
 import { applyTransform } from '../services/encounterReducer';
@@ -56,7 +57,7 @@ const rowToListItem = (row: EncounterRow): EncounterListItem => {
   return {
     active: row.active,
     campaignId: row.campaign_id,
-    combatantCount: Object.keys(state.combatants).length,
+    combatantCount: Arr.length(Obj.keys(state.combatants)),
     createdAt: row.created_at,
     id: row.id,
     name: row.name,

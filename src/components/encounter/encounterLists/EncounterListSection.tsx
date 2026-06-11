@@ -14,6 +14,7 @@ import {
 } from '@mui/material';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import * as Arr from '@ts-fns/stdlib/array';
 import { useState } from 'react';
 import type { FC } from 'react';
 
@@ -92,8 +93,11 @@ export const EncounterListSection: FC<EncounterListSectionProps> = ({
     });
   };
 
-  const pendingDeleteEncounter =
-    pendingDeleteId == null ? null : (encounters.find(encounter => encounter.id === pendingDeleteId) ?? null);
+  const pendingDeleteEncounter = (() => {
+    if (pendingDeleteId == null) return null;
+    const found = Arr.find(encounters, encounter => encounter.id === pendingDeleteId);
+    return found instanceof Error ? null : found;
+  })();
 
   return (
     <Stack spacing={2}>

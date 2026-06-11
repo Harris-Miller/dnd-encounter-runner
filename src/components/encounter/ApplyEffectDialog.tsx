@@ -17,6 +17,8 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import * as Arr from '@ts-fns/stdlib/array';
+import * as Obj from '@ts-fns/stdlib/object';
+import * as Str from '@ts-fns/stdlib/string';
 import { useMemo, useState } from 'react';
 import type { FC, SyntheticEvent } from 'react';
 
@@ -118,7 +120,7 @@ const buildDescriptor = (form: DescriptorFormState): EffectDescriptor | null => 
     case 'damage_resistance':
     case 'damage_vulnerability': {
       if (form.damageType.trim() === '') return null;
-      return { damageType: form.damageType.trim().toLowerCase(), kind: form.kind };
+      return { damageType: Str.toLowerCase(Str.trim(form.damageType)), kind: form.kind };
     }
     case 'reaction_available': {
       if (form.reactionName.trim() === '' || form.reactionTriggers.length === 0) return null;
@@ -317,7 +319,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
               label="Standard condition"
               onChange={event => {
                 const next = event.target.value;
-                if (STANDARD_CONDITION_IDS.includes(next as StandardCondition)) {
+                if (Arr.includes(STANDARD_CONDITION_IDS, next as StandardCondition)) {
                   handleConditionSelect(next as StandardCondition);
                 }
               }}
@@ -389,7 +391,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
             select
             value={descriptorForm.kind}
           >
-            {Object.entries(DESCRIPTOR_KIND_LABELS).map(([value, label]) => (
+            {Arr.map(Obj.entries(DESCRIPTOR_KIND_LABELS), ([value, label]) => (
               <MenuItem key={value} value={value}>
                 {label}
               </MenuItem>
@@ -534,7 +536,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
             }
             label={
               <Typography sx={{ color: 'text.secondary' }} variant="body2">
-                Will notify the DM on: {notifyOn.length === 0 ? 'no automatic triggers' : notifyOn.join(', ')}
+                Will notify the DM on: {Arr.isEmpty(notifyOn) ? 'no automatic triggers' : Arr.join(notifyOn, ', ')}
               </Typography>
             }
           />

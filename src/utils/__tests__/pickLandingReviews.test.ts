@@ -47,8 +47,9 @@ describe('pickLandingReviews', () => {
   it("selects review text from that reviewer's three options", () => {
     const reviews = pickLandingReviews(LANDING_REVIEWERS);
 
-    reviews.forEach(review => {
-      const reviewer = LANDING_REVIEWERS.find(entry => entry.id === review.id);
+    Arr.forEach(reviews, review => {
+      const found = Arr.find(LANDING_REVIEWERS, entry => entry.id === review.id);
+      const reviewer = found instanceof Error ? undefined : found;
 
       expect(reviewer).toBeDefined();
       expect(reviewer?.reviews).toContain(review.text);
@@ -71,7 +72,7 @@ describe('pickLandingReviews', () => {
   });
 
   it('throws when display count exceeds reviewer pool size', () => {
-    const smallPool = LANDING_REVIEWERS.slice(0, 7);
+    const smallPool = Arr.take(LANDING_REVIEWERS, 7);
 
     expect(() => pickLandingReviews(smallPool)).toThrow(/exceeds reviewer pool size/);
   });

@@ -1,3 +1,6 @@
+import * as Arr from '@ts-fns/stdlib/array';
+import * as Func from '@ts-fns/stdlib/function';
+import * as Str from '@ts-fns/stdlib/string';
 import type { InferInsertModel } from 'drizzle-orm';
 
 import type { spells } from '../schema/spells.ts';
@@ -5,7 +8,7 @@ import type { spells } from '../schema/spells.ts';
 export type SpellInsert = InferInsertModel<typeof spells>;
 
 const assertSpellRecord = (value: unknown, index: number): Record<string, unknown> => {
-  if (value == null || typeof value !== 'object' || Array.isArray(value)) {
+  if (value == null || typeof value !== 'object' || Arr.isArray(value)) {
     throw new Error(`spells.json entry at index ${index} must be a JSON object`);
   }
   return value as Record<string, unknown>;
@@ -99,7 +102,10 @@ export const spellInsertFromJsonRecord = (value: unknown, index: number): SpellI
   const fromComponents = parseComponentsLine(componentsLine);
 
   const explicitRitual = raw.isRitual;
-  const isRitual = typeof explicitRitual === 'boolean' ? explicitRitual : castingTime.toLowerCase().includes('ritual');
+  const isRitual =
+    typeof explicitRitual === 'boolean'
+      ? explicitRitual
+      : Func.pipe(castingTime, Str.toLowerCase, Str.includes('ritual'));
 
   const explicitMaterial = raw.isMaterial;
   const isMaterial = typeof explicitMaterial === 'boolean' ? explicitMaterial : fromComponents.isMaterial;
