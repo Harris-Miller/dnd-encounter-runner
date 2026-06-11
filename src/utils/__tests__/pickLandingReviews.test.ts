@@ -1,3 +1,6 @@
+import * as Arr from '@ts-fns/stdlib/array';
+import * as Func from '@ts-fns/stdlib/function';
+import * as Set from '@ts-fns/stdlib/set';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LANDING_REVIEWERS } from '../../data/landingReviews';
@@ -32,7 +35,11 @@ describe('pickLandingReviews', () => {
   it('returns at most one review per person', () => {
     const reviews = pickLandingReviews(LANDING_REVIEWERS);
 
-    const uniqueReviewerIds = new Set(reviews.map(review => review.id));
+    const uniqueReviewerIds = Func.pipe(
+      reviews,
+      Arr.map(review => review.id),
+      Set.from,
+    );
 
     expect(uniqueReviewerIds.size).toBe(reviews.length);
   });
@@ -49,7 +56,7 @@ describe('pickLandingReviews', () => {
   });
 
   it('is deterministic when Math.random is seeded', () => {
-    const seededValues = Array.from({ length: 30 }, (_, index) => (index + 1) / 31);
+    const seededValues = Arr.from({ length: 30 }, (_, index) => (index + 1) / 31);
     const seededRandom = createSeededRandom(seededValues);
 
     vi.spyOn(Math, 'random').mockImplementation(seededRandom);
