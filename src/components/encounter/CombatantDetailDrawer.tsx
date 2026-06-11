@@ -18,6 +18,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import * as Arr from '@ts-fns/stdlib/array';
 import { useState } from 'react';
 import type { FC } from 'react';
 
@@ -215,7 +216,7 @@ export const CombatantDetailDrawer: FC<CombatantDetailDrawerProps> = ({
                 </Typography>
               ) : (
                 <Stack spacing={1}>
-                  {combatant.effects.map(effect => (
+                  {Arr.map(combatant.effects, effect => (
                     <Box
                       key={effect.id}
                       sx={{
@@ -255,13 +256,13 @@ export const CombatantDetailDrawer: FC<CombatantDetailDrawerProps> = ({
                 Damage modifiers
               </Typography>
               <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 0.5 }} useFlexGap>
-                {combatant.damageImmunities.map(immunity => (
+                {Arr.map(combatant.damageImmunities, immunity => (
                   <Chip color="success" key={`immune-${immunity}`} label={`Immune: ${immunity}`} size="small" />
                 ))}
-                {combatant.damageResistances.map(resistance => (
+                {Arr.map(combatant.damageResistances, resistance => (
                   <Chip color="info" key={`resist-${resistance}`} label={`Resist: ${resistance}`} size="small" />
                 ))}
-                {combatant.damageVulnerabilities.map(vulnerability => (
+                {Arr.map(combatant.damageVulnerabilities, vulnerability => (
                   <Chip
                     color="warning"
                     key={`vuln-${vulnerability}`}

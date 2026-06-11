@@ -13,6 +13,7 @@ import {
   TextField,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import * as Arr from '@ts-fns/stdlib/array';
 import { useMemo, useState } from 'react';
 import type { FC, SyntheticEvent } from 'react';
 
@@ -199,7 +200,7 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
                   No saved characters
                 </MenuItem>
               ) : (
-                characters.map(character => (
+                Arr.map(characters, character => (
                   <MenuItem key={character.id} value={character.id}>
                     {character.name} · AC {String(character.armorClass)} · {String(character.maxHitPoints)} HP
                   </MenuItem>

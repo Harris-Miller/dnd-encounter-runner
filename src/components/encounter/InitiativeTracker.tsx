@@ -1,5 +1,6 @@
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import { Box, Button, Card, CardContent, Stack, Typography } from '@mui/material';
+import * as Arr from '@ts-fns/stdlib/array';
 import type { FC } from 'react';
 
 import type { EncounterState } from '../../types/encounterState';
@@ -21,7 +22,7 @@ export const InitiativeTracker: FC<InitiativeTrackerProps> = ({
   selectedCombatantId,
   state,
 }) => {
-  const ordered = state.initiativeOrder.map(id => state.combatants[id]).filter(combatant => combatant != null);
+  const ordered = Arr.map(state.initiativeOrder, id => state.combatants[id]).filter(combatant => combatant != null);
 
   return (
     <Card variant="outlined">
@@ -48,7 +49,7 @@ export const InitiativeTracker: FC<InitiativeTrackerProps> = ({
           </Typography>
         ) : (
           <Stack spacing={1}>
-            {ordered.map((combatant, index) => (
+            {Arr.map(ordered, (combatant, index) => (
               <CombatantCard
                 combatant={combatant}
                 isCurrentTurn={index === state.turnIndex}

@@ -16,6 +16,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import * as Arr from '@ts-fns/stdlib/array';
 import { useMemo, useState } from 'react';
 import type { FC, SyntheticEvent } from 'react';
 
@@ -323,7 +324,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
               select
               value={conditionId}
             >
-              {conditions.map(condition => (
+              {Arr.map(conditions, condition => (
                 <MenuItem key={condition.id} value={condition.id}>
                   {condition.name}
                 </MenuItem>
@@ -406,7 +407,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
               select
               value={descriptorForm.damageType}
             >
-              {COMMON_DAMAGE_TYPES.map(type => (
+              {Arr.map(COMMON_DAMAGE_TYPES, type => (
                 <MenuItem key={type} value={type}>
                   {type}
                 </MenuItem>
@@ -424,7 +425,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
               select
               value={descriptorForm.conditionId}
             >
-              {conditions.map(condition => (
+              {Arr.map(conditions, condition => (
                 <MenuItem key={condition.id} value={condition.id}>
                   {condition.name}
                 </MenuItem>
@@ -514,7 +515,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
             select
             value={tickOn}
           >
-            {TICK_ON_OPTIONS.map(option => (
+            {Arr.map(TICK_ON_OPTIONS, option => (
               <MenuItem key={option.value} value={option.value}>
                 {option.label}
               </MenuItem>

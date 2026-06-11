@@ -14,6 +14,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import * as Arr from '@ts-fns/stdlib/array';
 import { useState } from 'react';
 import type { FC } from 'react';
 
@@ -83,7 +84,7 @@ export const ReminderPanel: FC<ReminderPanelProps> = ({ onDismissReminder, state
           </Alert>
         ) : (
           <Stack spacing={1}>
-            {visibleReminders.map(reminder => {
+            {Arr.map(visibleReminders, reminder => {
               const combatant = reminder.combatantId == null ? null : state.combatants[reminder.combatantId];
               return (
                 <Box

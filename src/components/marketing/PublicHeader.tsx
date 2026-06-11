@@ -1,5 +1,6 @@
 import { AppBar, Box, Button, Container, styled, Toolbar, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import * as Arr from '@ts-fns/stdlib/array';
 import type { FC } from 'react';
 
 import { queryUserProfile } from '../../api/userProfile';
@@ -61,7 +62,7 @@ export const PublicHeader: FC = () => {
           </RouterLink>
 
           <Box sx={{ display: { md: 'flex', xs: 'none' }, gap: 2 }}>
-            {PUBLIC_NAV_LINKS.map(link => (
+            {Arr.map(PUBLIC_NAV_LINKS, link => (
               <RouterLink
                 activeOptions={{ includeSearch: false }}
                 activeProps={{ sx: { fontWeight: 700, textDecoration: 'underline' } }}
