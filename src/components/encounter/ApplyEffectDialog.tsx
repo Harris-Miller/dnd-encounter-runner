@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import * as Arr from '@ts-fns/stdlib/array';
+import * as Func from '@ts-fns/stdlib/function';
 import * as Obj from '@ts-fns/stdlib/object';
 import * as Str from '@ts-fns/stdlib/string';
 import { useMemo, useState } from 'react';
@@ -120,7 +121,7 @@ const buildDescriptor = (form: DescriptorFormState): EffectDescriptor | null => 
     case 'damage_resistance':
     case 'damage_vulnerability': {
       if (form.damageType.trim() === '') return null;
-      return { damageType: Str.toLowerCase(Str.trim(form.damageType)), kind: form.kind };
+      return { damageType: Func.pipe(form.damageType, Str.trim, Str.toLowerCase), kind: form.kind };
     }
     case 'reaction_available': {
       if (form.reactionName.trim() === '' || form.reactionTriggers.length === 0) return null;
@@ -391,11 +392,15 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
             select
             value={descriptorForm.kind}
           >
-            {Arr.map(Obj.entries(DESCRIPTOR_KIND_LABELS), ([value, label]) => (
-              <MenuItem key={value} value={value}>
-                {label}
-              </MenuItem>
-            ))}
+            {Func.pipe(
+              DESCRIPTOR_KIND_LABELS,
+              Obj.entries,
+              Arr.map(([value, label]) => (
+                <MenuItem key={value} value={value}>
+                  {label}
+                </MenuItem>
+              )),
+            )}
           </TextField>
 
           {(descriptorForm.kind === 'damage_resistance' ||

@@ -2,26 +2,25 @@ import FavoriteIcon from '@mui/icons-material/Favorite';
 import ShieldIcon from '@mui/icons-material/Shield';
 import { Box, Card, CardActionArea, Chip, LinearProgress, Stack, Tooltip, Typography } from '@mui/material';
 import * as Arr from '@ts-fns/stdlib/array';
+import * as Func from '@ts-fns/stdlib/function';
 import type { FC } from 'react';
 
 import { STANDARD_CONDITIONS } from '../../data/conditions';
 import type { Combatant, EffectDescriptor } from '../../types/encounterState';
 
-const isStandardCondition = (provides: EffectDescriptor[]): null | string => {
-  const found = Arr.find(provides, descriptor => descriptor.kind === 'condition');
-  if (found instanceof Error) {
-    return null;
-  }
-
-  return STANDARD_CONDITIONS[found.conditionId].name;
-};
-
 const summarizeEffect = (provides: EffectDescriptor[], fallback: string): string => {
-  const standard = isStandardCondition(provides);
-  if (standard != null) {
-    return standard;
+  const standard = Func.pipe(
+    provides,
+    Arr.find(descriptor => descriptor.kind === 'condition'),
+    found => found.conditionId,
+    key => STANDARD_CONDITIONS[key].name,
+  );
+
+  if (standard instanceof Error) {
+    return fallback;
   }
-  return fallback;
+
+  return standard;
 };
 
 const ActionEconomyDots: FC<{ combatant: Combatant }> = ({ combatant }) => {

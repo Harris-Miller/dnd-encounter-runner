@@ -47,8 +47,6 @@ const REMINDER_KIND_COLOR: Record<Reminder['kind'], 'default' | 'error' | 'info'
 
 type FilterMode = 'active' | 'all';
 
-const isActiveReminder = (reminder: Reminder): boolean => !reminder.dismissed;
-
 export interface ReminderPanelProps {
   onDismissReminder: (reminderId: string) => void;
   state: EncounterState;
@@ -66,7 +64,10 @@ export const ReminderPanel: FC<ReminderPanelProps> = ({ onDismissReminder, state
       ),
     [state.reminders],
   );
-  const activeReminders = useMemo(() => Arr.filter(allReminders, isActiveReminder), [allReminders]);
+  const activeReminders = useMemo(
+    () => Arr.filter(allReminders, (reminder: Reminder): boolean => !reminder.dismissed),
+    [allReminders],
+  );
   const visibleReminders = filter === 'active' ? activeReminders : allReminders;
   const activeCount = Arr.length(activeReminders);
 

@@ -1,9 +1,8 @@
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Func from '@ts-fns/stdlib/function';
-import * as Obj from '@ts-fns/stdlib/object';
+import * as R from 'ramda';
 import { match } from 'ts-pattern';
 
 import type {
+  ActionEconomy,
   ActiveEffect,
   Combatant,
   EncounterEvent,
@@ -17,12 +16,16 @@ import { generateReminders } from './reminderEngine';
 import type { ReminderFactories } from './reminderEngine';
 
 const sortInitiativeOrder = (combatants: Record<string, Combatant>): string[] =>
-  Func.pipe(
-    Obj.values(combatants),
-    Arr.sortBy(combatant => combatant.initiative ?? Number.NEGATIVE_INFINITY),
-    Arr.reverse,
-    Arr.map(combatant => combatant.id),
-  );
+  Object.keys(combatants).toSorted((leftId, rightId) => {
+    const leftInitiative = combatants[leftId]?.initiative ?? Number.NEGATIVE_INFINITY;
+    const rightInitiative = combatants[rightId]?.initiative ?? Number.NEGATIVE_INFINITY;
+
+    if (leftInitiative === rightInitiative) {
+      return leftId.localeCompare(rightId);
+    }
+
+    return rightInitiative - leftInitiative;
+  });
 
 const requireCombatant = (state: EncounterState, combatantId: string): Combatant => {
   const combatant = state.combatants[combatantId];
@@ -32,25 +35,6 @@ const requireCombatant = (state: EncounterState, combatantId: string): Combatant
   }
 
   return combatant;
-};
-
-const updateCombatant = (
-  state: EncounterState,
-  combatantId: string,
-  update: (combatant: Combatant) => Combatant,
-): EncounterState => {
-  requireCombatant(state, combatantId);
-
-  return {
-    ...state,
-    combatants: Obj.upsert(state.combatants, combatantId, existing => {
-      if (existing == null) {
-        throw new Error(`Combatant "${combatantId}" not found in encounter`);
-      }
-
-      return update(existing);
-    }),
-  };
 };
 
 export interface AddCombatantInput {
@@ -77,9 +61,9 @@ export const removeCombatant = (state: EncounterState, { combatantId }: RemoveCo
     throw new Error(`Combatant "${combatantId}" not found in encounter`);
   }
 
-  const nextCombatants = Obj.omit(state.combatants, [combatantId]);
-  const nextOrder = Arr.filter(state.initiativeOrder, id => id !== combatantId);
-  const clampedTurnIndex = Math.min(state.turnIndex, Math.max(0, Arr.length(nextOrder) - 1));
+  const nextCombatants = R.dissoc(combatantId, state.combatants);
+  const nextOrder = state.initiativeOrder.filter(id => id !== combatantId);
+  const clampedTurnIndex = Math.min(state.turnIndex, Math.max(0, nextOrder.length - 1));
 
   return { ...state, combatants: nextCombatants, initiativeOrder: nextOrder, turnIndex: clampedTurnIndex };
 };
@@ -93,7 +77,7 @@ export const adjustHp = (state: EncounterState, { combatantId, delta }: AdjustHp
   const combatant = requireCombatant(state, combatantId);
   const nextHp = Math.max(0, Math.min(combatant.maxHp, combatant.currentHp + delta));
 
-  return updateCombatant(state, combatantId, current => ({ ...current, currentHp: nextHp }));
+  return R.assocPath(['combatants', combatantId, 'currentHp'], nextHp, state);
 };
 
 export interface SetInitiativeInput {
@@ -105,7 +89,13 @@ export const setInitiative = (
   state: EncounterState,
   { combatantId, initiative }: SetInitiativeInput,
 ): EncounterState => {
-  const withInitiative = updateCombatant(state, combatantId, current => ({ ...current, initiative }));
+  requireCombatant(state, combatantId);
+
+  const withInitiative = R.assocPath<number, EncounterState>(
+    ['combatants', combatantId, 'initiative'],
+    initiative,
+    state,
+  );
 
   return { ...withInitiative, initiativeOrder: sortInitiativeOrder(withInitiative.combatants) };
 };
@@ -115,60 +105,72 @@ export interface MarkReactionUsedInput {
   used: boolean;
 }
 
-export const markReactionUsed = (state: EncounterState, { combatantId, used }: MarkReactionUsedInput): EncounterState =>
-  updateCombatant(state, combatantId, current => ({
-    ...current,
-    actionEconomy: { ...current.actionEconomy, reactionUsed: used },
-  }));
+export const markReactionUsed = (
+  state: EncounterState,
+  { combatantId, used }: MarkReactionUsedInput,
+): EncounterState => {
+  requireCombatant(state, combatantId);
+
+  return R.assocPath(['combatants', combatantId, 'actionEconomy', 'reactionUsed'], used, state);
+};
 
 export interface ResetActionEconomyInput {
   combatantId: string;
 }
 
-export const resetActionEconomy = (state: EncounterState, { combatantId }: ResetActionEconomyInput): EncounterState =>
-  updateCombatant(state, combatantId, current => ({
-    ...current,
-    actionEconomy: { ...DEFAULT_ACTION_ECONOMY },
-  }));
+export const resetActionEconomy = (state: EncounterState, { combatantId }: ResetActionEconomyInput): EncounterState => {
+  requireCombatant(state, combatantId);
+
+  return R.assocPath<ActionEconomy, EncounterState>(
+    ['combatants', combatantId, 'actionEconomy'],
+    { ...DEFAULT_ACTION_ECONOMY },
+    state,
+  );
+};
 
 export interface ApplyEffectInput {
   combatantId: string;
   effect: ActiveEffect;
 }
 
-export const applyEffect = (state: EncounterState, { combatantId, effect }: ApplyEffectInput): EncounterState =>
-  updateCombatant(state, combatantId, current => ({
-    ...current,
-    effects: Arr.push(current.effects, effect),
-  }));
+export const applyEffect = (state: EncounterState, { combatantId, effect }: ApplyEffectInput): EncounterState => {
+  const combatant = requireCombatant(state, combatantId);
+  const nextEffects = [...combatant.effects, effect];
+
+  return R.assocPath(['combatants', combatantId, 'effects'], nextEffects, state);
+};
 
 export interface RemoveEffectInput {
   combatantId: string;
   effectId: string;
 }
 
-export const removeEffect = (state: EncounterState, { combatantId, effectId }: RemoveEffectInput): EncounterState =>
-  updateCombatant(state, combatantId, current => ({
-    ...current,
-    effects: Arr.filter(current.effects, effect => effect.id !== effectId),
-  }));
+export const removeEffect = (state: EncounterState, { combatantId, effectId }: RemoveEffectInput): EncounterState => {
+  const combatant = requireCombatant(state, combatantId);
+  const nextEffects = combatant.effects.filter(effect => effect.id !== effectId);
+
+  return R.assocPath(['combatants', combatantId, 'effects'], nextEffects, state);
+};
 
 export interface DismissReminderInput {
   reminderId: string;
 }
 
 export const dismissReminder = (state: EncounterState, { reminderId }: DismissReminderInput): EncounterState => {
-  const indexOfReminder = Arr.findIndex(state.reminders, reminder => reminder.id === reminderId);
+  const indexOfReminder = state.reminders.findIndex(reminder => reminder.id === reminderId);
 
-  if (indexOfReminder instanceof Error) {
+  if (indexOfReminder === -1) {
     return state;
   }
 
-  const updatedReminders = Arr.update(state.reminders, indexOfReminder, existing => ({ ...existing, dismissed: true }));
+  const updatedReminders = [...state.reminders];
+  const existing = updatedReminders[indexOfReminder];
 
-  if (updatedReminders instanceof RangeError) {
+  if (existing == null) {
     return state;
   }
+
+  updatedReminders[indexOfReminder] = { ...existing, dismissed: true };
 
   return { ...state, reminders: updatedReminders };
 };
@@ -193,7 +195,7 @@ export const tickEffects = (
 
   const nextCombatants: Record<string, Combatant> = { ...state.combatants };
 
-  Arr.forEach(combatantIds, combatantId => {
+  combatantIds.forEach(combatantId => {
     const combatant = nextCombatants[combatantId];
 
     if (combatant == null) {
@@ -202,7 +204,7 @@ export const tickEffects = (
 
     const tickedEffects: ActiveEffect[] = [];
 
-    Arr.forEach(combatant.effects, effect => {
+    combatant.effects.forEach(effect => {
       if (effect.tickOn !== tickOn || effect.remainingRounds == null) {
         tickedEffects.push(effect);
         return;
@@ -226,15 +228,15 @@ export const tickEffects = (
 
 const appendEvent = (state: EncounterState, event: EncounterEvent): EncounterState => ({
   ...state,
-  events: Arr.push(state.events, event),
+  events: [...state.events, event],
 });
 
 const appendReminders = (state: EncounterState, reminders: Reminder[]): EncounterState => {
-  if (Arr.isEmpty(reminders)) {
+  if (reminders.length === 0) {
     return state;
   }
 
-  return { ...state, reminders: Arr.concat(state.reminders, reminders) };
+  return { ...state, reminders: [...state.reminders, ...reminders] };
 };
 
 const buildExpiryReminders = (
@@ -242,7 +244,7 @@ const buildExpiryReminders = (
   now: string,
   buildId: () => string,
 ): Reminder[] =>
-  Arr.map(expired, ({ combatant, effect }) => ({
+  expired.map(({ combatant, effect }) => ({
     combatantId: combatant.id,
     dismissed: false,
     effectId: effect.id,
@@ -316,7 +318,7 @@ const applyTurnLifecycle = (
   const eventReminders = generateReminders(withEvent, event, factories);
   const expiryReminders = buildExpiryReminders(tickResult.expired, factories.now, factories.buildId);
 
-  return appendReminders(withEvent, Arr.concat(eventReminders, expiryReminders));
+  return appendReminders(withEvent, [...eventReminders, ...expiryReminders]);
 };
 
 const applyRoundLifecycle = (
@@ -326,13 +328,13 @@ const applyRoundLifecycle = (
   round: number,
   factories: IdAndTimeFactories,
 ): EncounterState => {
-  const tickResult = tickEffects(state, tickOn, Obj.keys(state.combatants));
+  const tickResult = tickEffects(state, tickOn, Object.keys(state.combatants));
   const event = roundEvent(triggerType, round, factories);
   const withEvent = appendEvent(tickResult.state, event);
   const eventReminders = generateReminders(withEvent, event, factories);
   const expiryReminders = buildExpiryReminders(tickResult.expired, factories.now, factories.buildId);
 
-  return appendReminders(withEvent, Arr.concat(eventReminders, expiryReminders));
+  return appendReminders(withEvent, [...eventReminders, ...expiryReminders]);
 };
 
 const resetActionEconomyFor = (state: EncounterState, combatantId: string): EncounterState => {
@@ -352,7 +354,7 @@ export type AdvanceTurnInput = IdAndTimeFactories;
  * start-of-turn hooks on the arriving combatant.
  */
 export const advanceTurn = (state: EncounterState, factories: AdvanceTurnInput): EncounterState => {
-  if (Arr.isEmpty(state.initiativeOrder)) {
+  if (state.initiativeOrder.length === 0) {
     return state;
   }
 
@@ -363,7 +365,7 @@ export const advanceTurn = (state: EncounterState, factories: AdvanceTurnInput):
     nextState = applyTurnLifecycle(nextState, leavingCombatantId, 'end_of_owner_turn', 'END_OF_TURN', factories);
   }
 
-  const wrappedToNextRound = state.turnIndex + 1 >= Arr.length(state.initiativeOrder);
+  const wrappedToNextRound = state.turnIndex + 1 >= state.initiativeOrder.length;
   let nextTurnIndex = state.turnIndex + 1;
   let nextRound = state.round;
 
@@ -398,7 +400,7 @@ export const advanceRound = (state: EncounterState, factories: AdvanceRoundInput
   nextState = { ...nextState, round: state.round + 1, turnIndex: 0 };
   nextState = applyRoundLifecycle(nextState, 'start_of_round', 'START_OF_ROUND', nextState.round, factories);
 
-  Arr.forEach(Obj.keys(nextState.combatants), combatantId => {
+  Object.keys(nextState.combatants).forEach(combatantId => {
     nextState = resetActionEconomyFor(nextState, combatantId);
   });
 

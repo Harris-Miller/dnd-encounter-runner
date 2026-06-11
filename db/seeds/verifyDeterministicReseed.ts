@@ -29,6 +29,7 @@ const stripTimestamps = (row: UnknownRow): UnknownRow =>
     Obj.fromEntries,
   ) as UnknownRow;
 
+// TODO: is this really needed?
 const stableStringify = (row: UnknownRow): string => JSON.stringify(row, Arr.sort(Obj.keys(row), Str.compare));
 
 const normalizeRowForCompare = (row: UnknownRow): UnknownRow => {
@@ -166,16 +167,16 @@ if (Arr.includes(argv, '--capture')) {
   const json = await captureSnapshot();
   console.log(json);
 } else if (Arr.includes(argv, '--compare')) {
-  const pathIndex = Arr.findIndex(argv, arg => arg === '--from-file');
-  const filePath =
-    pathIndex instanceof Error
-      ? undefined
-      : (() => {
-          const next = Arr.at(argv, pathIndex + 1);
-          return next instanceof RangeError ? undefined : next;
-        })();
-  if (filePath === undefined || filePath === '') {
-    throw new Error('Usage: node db/seeds/verifyDeterministicReseed.ts --compare --from-file <path.json>');
+  const filePath = Func.pipe(
+    argv,
+    Arr.findIndex(arg => arg === '--from-file'),
+    pathIndex2 => Arr.at(argv, pathIndex2 + 1),
+  );
+
+  if (filePath instanceof Error) {
+    throw new Error(
+      `Usage: node db/seeds/verifyDeterministicReseed.ts --compare --from-file <path.json>. ${filePath.message}`,
+    );
   }
   await compareSnapshot(readFileSync(filePath, 'utf8'));
 } else {
