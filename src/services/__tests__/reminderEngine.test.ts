@@ -282,6 +282,6 @@ describe('reminderEngine.generateReminders', () => {
     };
 
     const reminders = generateReminders(state, event, buildFactories());
-    expect(Arr.some(reminders, reminder => reminder.kind === 'condition_tick') as unknown as boolean).toBe(true);
+    expect(Arr.some(reminders, reminder => reminder.kind === 'condition_tick')).toBe(true);
   });
 });

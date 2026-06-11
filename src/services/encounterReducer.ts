@@ -1,6 +1,5 @@
 import * as Arr from '@ts-fns/stdlib/array';
 import * as Func from '@ts-fns/stdlib/function';
-import * as Num from '@ts-fns/stdlib/number';
 import * as Obj from '@ts-fns/stdlib/object';
 import { match } from 'ts-pattern';
 
@@ -19,12 +18,10 @@ import type { ReminderFactories } from './reminderEngine';
 
 const sortInitiativeOrder = (combatants: Record<string, Combatant>): string[] =>
   Func.pipe(
-    Obj.keys(combatants),
-    Arr.sort((leftId, rightId) => {
-      const leftInitiative = combatants[leftId]?.initiative ?? Number.NEGATIVE_INFINITY;
-      const rightInitiative = combatants[rightId]?.initiative ?? Number.NEGATIVE_INFINITY;
-      return Num.compare(leftInitiative, rightInitiative);
-    }),
+    Obj.values(combatants),
+    Arr.sortBy(combatant => combatant.initiative ?? Number.NEGATIVE_INFINITY),
+    Arr.reverse,
+    Arr.map(combatant => combatant.id),
   );
 
 const requireCombatant = (state: EncounterState, combatantId: string): Combatant => {

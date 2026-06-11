@@ -1,7 +1,6 @@
 import * as Arr from '@ts-fns/stdlib/array';
 import * as Func from '@ts-fns/stdlib/function';
 import * as Obj from '@ts-fns/stdlib/object';
-import type { Order } from '@ts-fns/stdlib/order';
 import * as Str from '@ts-fns/stdlib/string';
 import { config } from 'dotenv';
 import postgres from 'postgres';
@@ -30,11 +29,7 @@ const stripTimestamps = (row: UnknownRow): UnknownRow =>
     Obj.fromEntries,
   ) as UnknownRow;
 
-const stableStringify = (row: UnknownRow): string =>
-  JSON.stringify(
-    row,
-    Arr.sort(Obj.keys(row), (left, right) => Str.localeCompare(left, right) as Order),
-  );
+const stableStringify = (row: UnknownRow): string => JSON.stringify(row, Arr.sort(Obj.keys(row), Str.compare));
 
 const normalizeRowForCompare = (row: UnknownRow): UnknownRow => {
   const asJson = structuredClone(row);

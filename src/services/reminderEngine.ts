@@ -18,11 +18,6 @@ export interface ReminderFactories {
   now: string;
 }
 
-const findOrUndefined = <T>(result: Error | T): T | undefined => (result instanceof Error ? undefined : result);
-
-const arraySome = <T>(arr: readonly T[], predicate: (value: T) => boolean): boolean =>
-  Arr.some(arr, predicate) as unknown as boolean;
-
 const createReminder = (
   combatantId: null | string,
   kind: Reminder['kind'],
@@ -41,45 +36,60 @@ const createReminder = (
   ts: factories.now,
 });
 
-const hasCritDamageImmunity = (combatant: Combatant): ActiveEffect | undefined =>
-  findOrUndefined(
-    Arr.find(combatant.effects, effect =>
-      arraySome(effect.provides, descriptor => descriptor.kind === 'crit_damage_immunity'),
-    ),
+const hasCritDamageImmunity = (combatant: Combatant): ActiveEffect | undefined => {
+  const result = Arr.find(combatant.effects, effect =>
+    Arr.some(effect.provides, descriptor => descriptor.kind === 'crit_damage_immunity'),
   );
+
+  if (result instanceof Error) {
+    return undefined;
+  }
+
+  return result;
+};
 
 const findDamageModifierEffect = (
   combatant: Combatant,
   damageType: string,
   kind: 'damage_immunity' | 'damage_resistance' | 'damage_vulnerability',
-): ActiveEffect | undefined =>
-  findOrUndefined(
-    Arr.find(combatant.effects, effect =>
-      arraySome(
-        effect.provides,
-        descriptor =>
-          descriptor.kind === kind && Str.toLowerCase(descriptor.damageType) === Str.toLowerCase(damageType),
-      ),
+): ActiveEffect | undefined => {
+  const result = Arr.find(combatant.effects, effect =>
+    Arr.some(
+      effect.provides,
+      descriptor => descriptor.kind === kind && Str.toLowerCase(descriptor.damageType) === Str.toLowerCase(damageType),
     ),
   );
 
-const findConcentrationEffect = (combatant: Combatant): ActiveEffect | undefined =>
-  findOrUndefined(
-    Arr.find(combatant.effects, effect =>
-      arraySome(effect.provides, descriptor => descriptor.kind === 'concentration'),
-    ),
+  if (result instanceof Error) {
+    return undefined;
+  }
+
+  return result;
+};
+
+const findConcentrationEffect = (combatant: Combatant): ActiveEffect | undefined => {
+  const result = Arr.find(combatant.effects, effect =>
+    Arr.some(effect.provides, descriptor => descriptor.kind === 'concentration'),
   );
+
+  if (result instanceof Error) {
+    return undefined;
+  }
+
+  return result;
+};
 
 const getConcentrationDescriptor = (
   effect: ActiveEffect,
-): Extract<EffectDescriptor, { kind: 'concentration' }> | undefined =>
-  findOrUndefined(
-    Arr.find(
-      effect.provides,
-      (descriptor): descriptor is Extract<EffectDescriptor, { kind: 'concentration' }> =>
-        descriptor.kind === 'concentration',
-    ),
-  );
+): Extract<EffectDescriptor, { kind: 'concentration' }> | undefined => {
+  const result = Arr.find(effect.provides, descriptor => descriptor.kind === 'concentration');
+
+  if (result instanceof Error) {
+    return undefined;
+  }
+
+  return result;
+};
 
 const critImmunityReminders = (
   state: EncounterState,

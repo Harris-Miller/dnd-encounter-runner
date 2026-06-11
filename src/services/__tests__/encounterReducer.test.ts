@@ -369,9 +369,7 @@ describe('encounterReducer', () => {
 
       expect(nextState.events).toHaveLength(1);
       expect(nextState.reminders.length).toBeGreaterThanOrEqual(1);
-      expect(
-        Arr.some(nextState.reminders, reminder => reminder.kind === 'crit_damage_immunity') as unknown as boolean,
-      ).toBe(true);
+      expect(Arr.some(nextState.reminders, reminder => reminder.kind === 'crit_damage_immunity')).toBe(true);
     });
   });
 });
