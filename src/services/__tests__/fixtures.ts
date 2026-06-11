@@ -64,6 +64,7 @@ export const buildState = (combatants: Combatant[]): EncounterState => {
     initiativeOrder: Func.pipe(
       combatants,
       Arr.sortBy(combatant => combatant.initiative ?? 0),
+      Arr.reverse,
       Arr.map(combatant => combatant.id),
     ),
     reminders: [],
