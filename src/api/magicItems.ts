@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
+import * as Arr from '@ts-fns/stdlib/array';
 
 import { supabase } from '../services/supabase';
 import type { Database } from '../types/database.gen';
@@ -52,7 +53,7 @@ const searchMagicItems = async (search: string): Promise<MagicItemSummary[]> => 
     throw error;
   }
 
-  return data.map(rowToSummary);
+  return Arr.map(data, rowToSummary);
 };
 
 const fetchMagicItem = async (magicItemId: string): Promise<MagicItemDetail> => {

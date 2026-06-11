@@ -1,4 +1,5 @@
 import { mutationOptions, queryOptions } from '@tanstack/react-query';
+import * as Arr from '@ts-fns/stdlib/array';
 
 import { supabase } from '../services/supabase';
 import type { Database } from '../types/database.gen';
@@ -41,7 +42,7 @@ export const queryCharactersList = queryOptions({
       throw error;
     }
 
-    return data.map(rowToCharacter);
+    return Arr.map(data, rowToCharacter);
   },
   queryKey: ['characters', 'list'] as const,
 });

@@ -1,5 +1,6 @@
 import { mutationOptions, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { UseMutationResult } from '@tanstack/react-query';
+import * as Arr from '@ts-fns/stdlib/array';
 import { match } from 'ts-pattern';
 
 import { applyTransform } from '../services/encounterReducer';
@@ -79,7 +80,7 @@ export const queryEncountersList = (filters?: EncountersListFilters) =>
         throw error;
       }
 
-      return data.map(rowToListItem);
+      return Arr.map(data, rowToListItem);
     },
     queryKey: [...encountersListQueryKeyPrefix, filters ?? {}] as const,
   });
