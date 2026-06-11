@@ -1,3 +1,4 @@
+import * as Arr from '@ts-fns/stdlib/array';
 import * as R from 'ramda';
 import { match } from 'ts-pattern';
 
@@ -244,7 +245,7 @@ const buildExpiryReminders = (
   now: string,
   buildId: () => string,
 ): Reminder[] =>
-  expired.map(({ combatant, effect }) => ({
+  Arr.map(expired, ({ combatant, effect }) => ({
     combatantId: combatant.id,
     dismissed: false,
     effectId: effect.id,

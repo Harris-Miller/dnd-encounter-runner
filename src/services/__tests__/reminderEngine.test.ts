@@ -1,3 +1,4 @@
+import * as Arr from '@ts-fns/stdlib/array';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { EncounterEvent } from '../../types/encounterState';
@@ -74,7 +75,7 @@ describe('reminderEngine.generateReminders', () => {
 
     const reminders = generateReminders(state, event, buildFactories());
 
-    expect(reminders.map(reminder => reminder.kind)).toContain('damage_resistance');
+    expect(Arr.map(reminders, reminder => reminder.kind)).toContain('damage_resistance');
     const resistanceReminder = reminders.find(reminder => reminder.kind === 'damage_resistance');
     expect(resistanceReminder?.message).toContain('half damage');
   });
