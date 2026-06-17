@@ -1,8 +1,8 @@
-import * as R from 'ramda';
+import * as Lens from '@ts-fns/stdlib/lens';
+import * as Obj from '@ts-fns/stdlib/object';
 import { match } from 'ts-pattern';
 
 import type {
-  ActionEconomy,
   ActiveEffect,
   Combatant,
   EncounterEvent,
@@ -61,7 +61,7 @@ export const removeCombatant = (state: EncounterState, { combatantId }: RemoveCo
     throw new Error(`Combatant "${combatantId}" not found in encounter`);
   }
 
-  const nextCombatants = R.dissoc(combatantId, state.combatants);
+  const nextCombatants = Obj.omit(state.combatants, combatantId);
   const nextOrder = state.initiativeOrder.filter(id => id !== combatantId);
   const clampedTurnIndex = Math.min(state.turnIndex, Math.max(0, nextOrder.length - 1));
 
@@ -77,7 +77,9 @@ export const adjustHp = (state: EncounterState, { combatantId, delta }: AdjustHp
   const combatant = requireCombatant(state, combatantId);
   const nextHp = Math.max(0, Math.min(combatant.maxHp, combatant.currentHp + delta));
 
-  return R.assocPath(['combatants', combatantId, 'currentHp'], nextHp, state);
+  return Lens.set(
+    Lens.compose.from<EncounterState>()(Lens.prop('combatants'), Lens.prop.assert(combatantId), Lens.prop('currentHp')),
+  )(state, nextHp);
 };
 
 export interface SetInitiativeInput {
@@ -91,11 +93,13 @@ export const setInitiative = (
 ): EncounterState => {
   requireCombatant(state, combatantId);
 
-  const withInitiative = R.assocPath<number, EncounterState>(
-    ['combatants', combatantId, 'initiative'],
-    initiative,
-    state,
-  );
+  const withInitiative: EncounterState = Lens.set(
+    Lens.compose.from<EncounterState>()(
+      Lens.prop('combatants'),
+      Lens.prop.assert(combatantId),
+      Lens.prop('initiative'),
+    ),
+  )(state, initiative);
 
   return { ...withInitiative, initiativeOrder: sortInitiativeOrder(withInitiative.combatants) };
 };
@@ -111,7 +115,14 @@ export const markReactionUsed = (
 ): EncounterState => {
   requireCombatant(state, combatantId);
 
-  return R.assocPath(['combatants', combatantId, 'actionEconomy', 'reactionUsed'], used, state);
+  return Lens.set(
+    Lens.compose.from<EncounterState>()(
+      Lens.prop('combatants'),
+      Lens.prop.assert(combatantId),
+      Lens.prop('actionEconomy'),
+      Lens.prop('reactionUsed'),
+    ),
+  )(state, used);
 };
 
 export interface ResetActionEconomyInput {
@@ -121,11 +132,13 @@ export interface ResetActionEconomyInput {
 export const resetActionEconomy = (state: EncounterState, { combatantId }: ResetActionEconomyInput): EncounterState => {
   requireCombatant(state, combatantId);
 
-  return R.assocPath<ActionEconomy, EncounterState>(
-    ['combatants', combatantId, 'actionEconomy'],
-    { ...DEFAULT_ACTION_ECONOMY },
-    state,
-  );
+  return Lens.set(
+    Lens.compose.from<EncounterState>()(
+      Lens.prop('combatants'),
+      Lens.prop.assert(combatantId),
+      Lens.prop('actionEconomy'),
+    ),
+  )(state, DEFAULT_ACTION_ECONOMY);
 };
 
 export interface ApplyEffectInput {
@@ -137,7 +150,9 @@ export const applyEffect = (state: EncounterState, { combatantId, effect }: Appl
   const combatant = requireCombatant(state, combatantId);
   const nextEffects = [...combatant.effects, effect];
 
-  return R.assocPath(['combatants', combatantId, 'effects'], nextEffects, state);
+  return Lens.set(
+    Lens.compose.from<EncounterState>()(Lens.prop('combatants'), Lens.prop.assert(combatantId), Lens.prop('effects')),
+  )(state, nextEffects);
 };
 
 export interface RemoveEffectInput {
@@ -149,7 +164,9 @@ export const removeEffect = (state: EncounterState, { combatantId, effectId }: R
   const combatant = requireCombatant(state, combatantId);
   const nextEffects = combatant.effects.filter(effect => effect.id !== effectId);
 
-  return R.assocPath(['combatants', combatantId, 'effects'], nextEffects, state);
+  return Lens.set(
+    Lens.compose.from<EncounterState>()(Lens.prop('combatants'), Lens.prop.assert(combatantId), Lens.prop('effects')),
+  )(state, nextEffects);
 };
 
 export interface DismissReminderInput {
