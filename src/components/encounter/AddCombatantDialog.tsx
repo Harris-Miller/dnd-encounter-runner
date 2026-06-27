@@ -223,8 +223,8 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
               renderInput={params => <TextField {...params} label="Monster" />}
               value={(() => {
                 if (selectedMonsterId == null) return null;
-                const found = Arr.find(monsters, option => option.id === selectedMonsterId);
-                return found instanceof Error ? null : found;
+                const found = Arr.find.toNull(monsters, option => option.id === selectedMonsterId);
+                return found;
               })()}
             />
           )}

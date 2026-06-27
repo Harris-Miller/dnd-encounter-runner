@@ -95,8 +95,8 @@ export const EncounterListSection: FC<EncounterListSectionProps> = ({
 
   const pendingDeleteEncounter = (() => {
     if (pendingDeleteId == null) return null;
-    const found = Arr.find.assert(encounters, encounter => encounter.id === pendingDeleteId);
-    return found instanceof Error ? null : found;
+    const pending = Arr.find.assert(encounters, encounter => encounter.id === pendingDeleteId);
+    return pending;
   })();
 
   return (
