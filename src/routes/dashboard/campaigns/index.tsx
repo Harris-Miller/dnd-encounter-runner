@@ -20,6 +20,7 @@ import {
 } from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import * as Arr from '@ts-fns/stdlib/array';
 import { useState } from 'react';
 import type { FC } from 'react';
 
@@ -86,8 +87,11 @@ const CampaignsPage: FC = () => {
   };
 
   const campaigns = data ?? [];
-  const pendingDeleteCampaign =
-    pendingDeleteId == null ? null : (campaigns.find(campaign => campaign.id === pendingDeleteId) ?? null);
+  const pendingDeleteCampaign = (() => {
+    if (pendingDeleteId == null) return null;
+    const found = Arr.find(campaigns, campaign => campaign.id === pendingDeleteId);
+    return found instanceof Error ? null : found;
+  })();
 
   return (
     <Stack spacing={3}>
@@ -116,7 +120,7 @@ const CampaignsPage: FC = () => {
 
       {!isLoading && !isError && campaigns.length > 0 && (
         <Stack spacing={2}>
-          {campaigns.map(campaign => (
+          {Arr.map(campaigns, campaign => (
             <Card key={campaign.id} variant="outlined">
               <Box sx={{ alignItems: 'center', display: 'flex' }}>
                 <CardActionArea

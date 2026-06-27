@@ -1,8 +1,10 @@
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import { Box, Button, Card, CardContent, Stack, Typography } from '@mui/material';
+import * as Arr from '@ts-fns/stdlib/array';
+import * as Func from '@ts-fns/stdlib/function';
 import type { FC } from 'react';
 
-import type { EncounterState } from '../../types/encounterState';
+import type { Combatant, EncounterState } from '../../types/encounterState';
 
 import { CombatantCard } from './CombatantCard';
 
@@ -21,7 +23,11 @@ export const InitiativeTracker: FC<InitiativeTrackerProps> = ({
   selectedCombatantId,
   state,
 }) => {
-  const ordered = state.initiativeOrder.map(id => state.combatants[id]).filter(combatant => combatant != null);
+  const ordered = Func.pipe(
+    state.initiativeOrder,
+    Arr.map(id => state.combatants[id]),
+    Arr.filter((combatant): combatant is Combatant => combatant != null),
+  );
 
   return (
     <Card variant="outlined">
@@ -33,7 +39,7 @@ export const InitiativeTracker: FC<InitiativeTrackerProps> = ({
             Round {String(state.round)}
           </Typography>
           <Button
-            disabled={isAdvancing === true || ordered.length === 0}
+            disabled={isAdvancing === true || Arr.isEmpty(ordered)}
             onClick={onAdvanceTurn}
             size="small"
             startIcon={<SkipNextIcon />}
@@ -42,13 +48,13 @@ export const InitiativeTracker: FC<InitiativeTrackerProps> = ({
             Next turn
           </Button>
         </Box>
-        {ordered.length === 0 ? (
+        {Arr.isEmpty(ordered) ? (
           <Typography sx={{ color: 'text.secondary' }} variant="body2">
             No combatants yet. Add players and monsters to start tracking initiative.
           </Typography>
         ) : (
           <Stack spacing={1}>
-            {ordered.map((combatant, index) => (
+            {Arr.map(ordered, (combatant, index) => (
               <CombatantCard
                 combatant={combatant}
                 isCurrentTurn={index === state.turnIndex}

@@ -1,4 +1,5 @@
 import { Box, Container, Grid, Typography } from '@mui/material';
+import * as Arr from '@ts-fns/stdlib/array';
 import { useMemo } from 'react';
 import type { FC } from 'react';
 
@@ -21,7 +22,7 @@ export const ReviewsSection: FC = () => {
           Dungeon Masters love Encounter Runner!
         </Typography>
         <Grid container spacing={2}>
-          {displayedReviews.map(review => (
+          {Arr.map(displayedReviews, review => (
             <Grid key={review.id} size={{ md: 6, xs: 12 }}>
               <ReviewCard review={review} />
             </Grid>

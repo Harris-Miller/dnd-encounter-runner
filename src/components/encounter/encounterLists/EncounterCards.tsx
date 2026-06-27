@@ -1,5 +1,6 @@
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Box, Card, CardActionArea, CardContent, Chip, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import * as Arr from '@ts-fns/stdlib/array';
 import type { FC } from 'react';
 
 import type { EncounterListItem } from '../../../api/encounters';
@@ -19,7 +20,7 @@ interface EncounterCardsProps {
 
 export const EncounterCards: FC<EncounterCardsProps> = ({ encounters, onDeleteRequest, onSelectEncounter }) => (
   <Stack spacing={2}>
-    {encounters.map(encounter => (
+    {Arr.map(encounters, encounter => (
       <Card key={encounter.id} variant="outlined">
         <Box sx={{ alignItems: 'center', display: 'flex' }}>
           <CardActionArea

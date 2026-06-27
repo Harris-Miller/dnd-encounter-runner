@@ -1,26 +1,26 @@
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import ShieldIcon from '@mui/icons-material/Shield';
 import { Box, Card, CardActionArea, Chip, LinearProgress, Stack, Tooltip, Typography } from '@mui/material';
+import * as Arr from '@ts-fns/stdlib/array';
+import * as Func from '@ts-fns/stdlib/function';
 import type { FC } from 'react';
 
 import { STANDARD_CONDITIONS } from '../../data/conditions';
 import type { Combatant, EffectDescriptor } from '../../types/encounterState';
 
-const isStandardCondition = (provides: EffectDescriptor[]): null | string => {
-  for (const descriptor of provides) {
-    if (descriptor.kind === 'condition') {
-      return STANDARD_CONDITIONS[descriptor.conditionId].name;
-    }
-  }
-  return null;
-};
-
 const summarizeEffect = (provides: EffectDescriptor[], fallback: string): string => {
-  const standard = isStandardCondition(provides);
-  if (standard != null) {
-    return standard;
+  const standard = Func.pipe(
+    provides,
+    Arr.find(descriptor => descriptor.kind === 'condition'),
+    found => found.conditionId,
+    key => STANDARD_CONDITIONS[key].name,
+  );
+
+  if (standard instanceof Error) {
+    return fallback;
   }
-  return fallback;
+
+  return standard;
 };
 
 const ActionEconomyDots: FC<{ combatant: Combatant }> = ({ combatant }) => {
@@ -32,7 +32,7 @@ const ActionEconomyDots: FC<{ combatant: Combatant }> = ({ combatant }) => {
 
   return (
     <Stack direction="row" spacing={0.5}>
-      {dots.map(dot => (
+      {Arr.map(dots, dot => (
         <Tooltip key={dot.label} title={`${dot.label}${dot.used ? ' (used)' : ''}`}>
           <Box
             sx={{
@@ -120,9 +120,9 @@ export const CombatantCard: FC<CombatantCardProps> = ({ combatant, isCurrentTurn
             </Tooltip>
             <ActionEconomyDots combatant={combatant} />
           </Box>
-          {combatant.effects.length > 0 && (
+          {Arr.length(combatant.effects) > 0 && (
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-              {combatant.effects.map(effect => (
+              {Arr.map(combatant.effects, effect => (
                 <Tooltip key={effect.id} title={effect.description}>
                   <Chip
                     label={`${summarizeEffect(effect.provides, effect.name)}${

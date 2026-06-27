@@ -13,6 +13,7 @@ import {
   TextField,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import * as Arr from '@ts-fns/stdlib/array';
 import { useMemo, useState } from 'react';
 import type { FC, SyntheticEvent } from 'react';
 
@@ -82,8 +83,9 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
   };
 
   const handleCharacterSelect = (characterId: string) => {
-    const character = characters.find(candidate => candidate.id === characterId);
-    if (character == null) return;
+    const found = Arr.find(characters, candidate => candidate.id === characterId);
+    if (found instanceof Error) return;
+    const character = found;
     setSelectedCharacterId(character.id);
     setName(character.name);
     setArmorClass(String(character.armorClass));
@@ -199,7 +201,7 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
                   No saved characters
                 </MenuItem>
               ) : (
-                characters.map(character => (
+                Arr.map(characters, character => (
                   <MenuItem key={character.id} value={character.id}>
                     {character.name} · AC {String(character.armorClass)} · {String(character.maxHitPoints)} HP
                   </MenuItem>
@@ -219,7 +221,11 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
               }}
               options={monsters}
               renderInput={params => <TextField {...params} label="Monster" />}
-              value={monsters.find(option => option.id === selectedMonsterId) ?? null}
+              value={(() => {
+                if (selectedMonsterId == null) return null;
+                const found = Arr.find.toNull(monsters, option => option.id === selectedMonsterId);
+                return found;
+              })()}
             />
           )}
 

@@ -1,3 +1,6 @@
+import * as Arr from '@ts-fns/stdlib/array';
+import * as Obj from '@ts-fns/stdlib/object';
+import * as Str from '@ts-fns/stdlib/string';
 import { match } from 'ts-pattern';
 
 import type {
@@ -33,30 +36,60 @@ const createReminder = (
   ts: factories.now,
 });
 
-const hasCritDamageImmunity = (combatant: Combatant): ActiveEffect | undefined =>
-  combatant.effects.find(effect => effect.provides.some(descriptor => descriptor.kind === 'crit_damage_immunity'));
+const hasCritDamageImmunity = (combatant: Combatant): ActiveEffect | undefined => {
+  const result = Arr.find(combatant.effects, effect =>
+    Arr.some(effect.provides, descriptor => descriptor.kind === 'crit_damage_immunity'),
+  );
+
+  if (result instanceof Error) {
+    return undefined;
+  }
+
+  return result;
+};
 
 const findDamageModifierEffect = (
   combatant: Combatant,
   damageType: string,
   kind: 'damage_immunity' | 'damage_resistance' | 'damage_vulnerability',
-): ActiveEffect | undefined =>
-  combatant.effects.find(effect =>
-    effect.provides.some(
-      descriptor => descriptor.kind === kind && descriptor.damageType.toLowerCase() === damageType.toLowerCase(),
+): ActiveEffect | undefined => {
+  const result = Arr.find(combatant.effects, effect =>
+    Arr.some(
+      effect.provides,
+      descriptor => descriptor.kind === kind && Str.toLowerCase(descriptor.damageType) === Str.toLowerCase(damageType),
     ),
   );
 
-const findConcentrationEffect = (combatant: Combatant): ActiveEffect | undefined =>
-  combatant.effects.find(effect => effect.provides.some(descriptor => descriptor.kind === 'concentration'));
+  if (result instanceof Error) {
+    return undefined;
+  }
+
+  return result;
+};
+
+const findConcentrationEffect = (combatant: Combatant): ActiveEffect | undefined => {
+  const result = Arr.find(combatant.effects, effect =>
+    Arr.some(effect.provides, descriptor => descriptor.kind === 'concentration'),
+  );
+
+  if (result instanceof Error) {
+    return undefined;
+  }
+
+  return result;
+};
 
 const getConcentrationDescriptor = (
   effect: ActiveEffect,
-): Extract<EffectDescriptor, { kind: 'concentration' }> | undefined =>
-  effect.provides.find(
-    (descriptor): descriptor is Extract<EffectDescriptor, { kind: 'concentration' }> =>
-      descriptor.kind === 'concentration',
-  );
+): Extract<EffectDescriptor, { kind: 'concentration' }> | undefined => {
+  const result = Arr.find(effect.provides, descriptor => descriptor.kind === 'concentration');
+
+  if (result instanceof Error) {
+    return undefined;
+  }
+
+  return result;
+};
 
 const critImmunityReminders = (
   state: EncounterState,
@@ -207,7 +240,8 @@ const eventInvolvesCombatant = (event: EncounterEvent, combatantId: string): boo
     )
     .with(
       { type: 'ON_SPELL_CAST' },
-      ({ payload }) => payload.casterCombatantId === combatantId || payload.targetCombatantIds.includes(combatantId),
+      ({ payload }) =>
+        payload.casterCombatantId === combatantId || Arr.includes(payload.targetCombatantIds, combatantId),
     )
     .with({ type: 'ON_REACTION_USED' }, ({ payload }) => payload.combatantId === combatantId)
     .with({ type: 'START_OF_ROUND' }, () => true)
@@ -218,29 +252,27 @@ const reactionPromptReminders = (
   state: EncounterState,
   event: EncounterEvent,
   factories: ReminderFactories,
-): Reminder[] => {
-  const reminders: Reminder[] = [];
-
-  Object.values(state.combatants).forEach(combatant => {
+): Reminder[] =>
+  Arr.flatMap(Obj.values(state.combatants), combatant => {
     if (combatant.actionEconomy.reactionUsed) {
-      return;
+      return [];
     }
 
-    combatant.effects.forEach(effect => {
-      effect.provides.forEach(descriptor => {
+    return Arr.flatMap(combatant.effects, effect =>
+      Arr.flatMap(effect.provides, descriptor => {
         if (descriptor.kind !== 'reaction_available') {
-          return;
+          return [];
         }
 
-        if (!descriptor.triggerEvents.includes(event.type)) {
-          return;
+        if (!Arr.includes(descriptor.triggerEvents, event.type)) {
+          return [];
         }
 
         if (!eventInvolvesCombatant(event, combatant.id)) {
-          return;
+          return [];
         }
 
-        reminders.push(
+        return [
           createReminder(
             combatant.id,
             'reaction_prompt',
@@ -249,13 +281,10 @@ const reactionPromptReminders = (
             effect.id,
             factories,
           ),
-        );
-      });
-    });
+        ];
+      }),
+    );
   });
-
-  return reminders;
-};
 
 const conditionTickReminders = (
   state: EncounterState,
@@ -268,14 +297,12 @@ const conditionTickReminders = (
     return [];
   }
 
-  const reminders: Reminder[] = [];
-
-  owner.effects.forEach(effect => {
-    if (!effect.notifyOn.includes(event.type)) {
-      return;
+  return Arr.flatMap(owner.effects, effect => {
+    if (!Arr.includes(effect.notifyOn, event.type)) {
+      return [];
     }
 
-    reminders.push(
+    return [
       createReminder(
         owner.id,
         'condition_tick',
@@ -284,10 +311,8 @@ const conditionTickReminders = (
         effect.id,
         factories,
       ),
-    );
+    ];
   });
-
-  return reminders;
 };
 
 /**

@@ -1,6 +1,7 @@
 import GitHubIcon from '@mui/icons-material/GitHub';
 import XIcon from '@mui/icons-material/X';
 import { Box, Button, Container, Divider, Grid, IconButton, Stack, Typography } from '@mui/material';
+import * as Arr from '@ts-fns/stdlib/array';
 import type { FC, MouseEvent } from 'react';
 
 import { DiscordIcon } from '../DiscordIcon';
@@ -45,13 +46,13 @@ export const MarketingFooter: FC = () => {
     >
       <Container maxWidth="xl">
         <Grid container spacing={4}>
-          {FOOTER_LINK_GROUPS.map(group => (
+          {Arr.map(FOOTER_LINK_GROUPS, group => (
             <Grid key={group.title} size={{ md: 3, sm: 4, xs: 6 }}>
               <Typography sx={{ fontWeight: 600, mb: 1.5 }} variant="subtitle2">
                 {group.title}
               </Typography>
               <Stack spacing={1}>
-                {group.links.map(link => (
+                {Arr.map(group.links, link => (
                   <Button
                     color="inherit"
                     key={link.label}

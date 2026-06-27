@@ -1,3 +1,6 @@
+import * as Arr from '@ts-fns/stdlib/array';
+import * as Func from '@ts-fns/stdlib/function';
+
 export interface LandingReviewer {
   avatarSrc: string;
   handle: string;
@@ -14,18 +17,6 @@ export interface DisplayedReview {
   text: string;
 }
 
-const shuffle = <T>(arr: readonly T[]): T[] => {
-  const result = [...arr];
-  const len = result.length;
-  for (let i = 0; i < len; i += 1) {
-    const rand = i + Math.floor(Math.random() * (len - i));
-    const value = result[rand]!;
-    result[rand] = result[i]!;
-    result[i] = value;
-  }
-  return result;
-};
-
 const LANDING_REVIEW_DISPLAY_COUNT = 8;
 
 export const pickLandingReviews = (reviewers: readonly LandingReviewer[]): DisplayedReview[] => {
@@ -35,9 +26,11 @@ export const pickLandingReviews = (reviewers: readonly LandingReviewer[]): Displ
     throw new Error(`pickLandingReviews count ${String(count)} exceeds reviewer pool size ${String(reviewers.length)}`);
   }
 
-  return shuffle(reviewers)
-    .slice(0, LANDING_REVIEW_DISPLAY_COUNT)
-    .map(reviewer => {
+  return Func.pipe(
+    reviewers,
+    Arr.shuffle,
+    Arr.take(LANDING_REVIEW_DISPLAY_COUNT),
+    Arr.map(reviewer => {
       const reviewIndex = Math.floor(Math.random() * reviewer.reviews.length);
       const text = reviewer.reviews[reviewIndex]!;
 
@@ -48,5 +41,6 @@ export const pickLandingReviews = (reviewers: readonly LandingReviewer[]): Displ
         name: reviewer.name,
         text,
       };
-    });
+    }),
+  );
 };

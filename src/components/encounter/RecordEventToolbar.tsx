@@ -12,6 +12,9 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import * as Arr from '@ts-fns/stdlib/array';
+import * as Obj from '@ts-fns/stdlib/object';
+import * as Str from '@ts-fns/stdlib/string';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 
@@ -34,6 +37,9 @@ const DAMAGE_TYPES = [
 ];
 
 const ATTACK_EVENT_TYPES: TriggerEvent[] = ['ON_ATTACK', 'ON_HIT', 'ON_MISS', 'ON_CRIT'];
+
+const formatKindLabel = (kind: string): string =>
+  Str.concat(Str.at.assert(kind, 0), Str.toLowerCase(Str.slice(kind, 1)));
 
 type DialogKind = 'attack' | 'damage' | 'spell' | null;
 
@@ -105,7 +111,7 @@ export interface RecordEventToolbarProps {
 }
 
 export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound, onRecordEvent, state }) => {
-  const combatants = useMemo<Combatant[]>(() => Object.values(state.combatants), [state.combatants]);
+  const combatants = useMemo<Combatant[]>(() => Obj.values(state.combatants), [state.combatants]);
   const [openDialog, setOpenDialog] = useState<DialogKind>(null);
   const [attackForm, setAttackForm] = useState<AttackForm>({
     attackerId: '',
@@ -156,9 +162,9 @@ export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound
           Record Event
         </Typography>
         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }} useFlexGap>
-          {ATTACK_EVENT_TYPES.map(eventType => {
+          {Arr.map(ATTACK_EVENT_TYPES, eventType => {
             const kind = eventType.replace('ON_', '') as AttackForm['kind'];
-            const label = kind.charAt(0) + kind.slice(1).toLowerCase();
+            const label = formatKindLabel(kind);
             return (
               <Button
                 key={eventType}
@@ -199,7 +205,7 @@ export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound
       </CardContent>
 
       <Dialog fullWidth maxWidth="sm" onClose={closeDialog} open={openDialog === 'attack'}>
-        <DialogTitle>Record {attackForm.kind.charAt(0) + attackForm.kind.slice(1).toLowerCase()}</DialogTitle>
+        <DialogTitle>Record {formatKindLabel(attackForm.kind)}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <TextField
@@ -210,7 +216,7 @@ export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound
               select
               value={attackForm.attackerId}
             >
-              {combatants.map(combatant => (
+              {Arr.map(combatants, combatant => (
                 <MenuItem key={combatant.id} value={combatant.id}>
                   {combatant.name}
                 </MenuItem>
@@ -224,7 +230,7 @@ export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound
               select
               value={attackForm.targetId}
             >
-              {combatants.map(combatant => (
+              {Arr.map(combatants, combatant => (
                 <MenuItem key={combatant.id} value={combatant.id}>
                   {combatant.name}
                 </MenuItem>
@@ -252,7 +258,7 @@ export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound
               select
               value={damageForm.targetId}
             >
-              {combatants.map(combatant => (
+              {Arr.map(combatants, combatant => (
                 <MenuItem key={combatant.id} value={combatant.id}>
                   {combatant.name}
                 </MenuItem>
@@ -267,7 +273,7 @@ export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound
               value={damageForm.sourceId}
             >
               <MenuItem value="">None</MenuItem>
-              {combatants.map(combatant => (
+              {Arr.map(combatants, combatant => (
                 <MenuItem key={combatant.id} value={combatant.id}>
                   {combatant.name}
                 </MenuItem>
@@ -290,7 +296,7 @@ export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound
               select
               value={damageForm.damageType}
             >
-              {DAMAGE_TYPES.map(damageType => (
+              {Arr.map(DAMAGE_TYPES, damageType => (
                 <MenuItem key={damageType} value={damageType}>
                   {damageType}
                 </MenuItem>
@@ -318,7 +324,7 @@ export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound
               select
               value={spellForm.casterId}
             >
-              {combatants.map(combatant => (
+              {Arr.map(combatants, combatant => (
                 <MenuItem key={combatant.id} value={combatant.id}>
                   {combatant.name}
                 </MenuItem>
@@ -344,7 +350,7 @@ export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound
               slotProps={{ select: { multiple: true } }}
               value={spellForm.targetIds}
             >
-              {combatants.map(combatant => (
+              {Arr.map(combatants, combatant => (
                 <MenuItem key={combatant.id} value={combatant.id}>
                   {combatant.name}
                 </MenuItem>

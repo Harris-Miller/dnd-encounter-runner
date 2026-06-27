@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi, notFound } from '@tanstack/react-router';
+import * as Arr from '@ts-fns/stdlib/array';
 import { useState } from 'react';
 import type { FC } from 'react';
 
@@ -98,7 +99,7 @@ const InvitePage: FC = () => {
         <Alert severity="info">You don&apos;t have any characters yet.</Alert>
       ) : (
         <Stack spacing={2}>
-          {characters.map(character => {
+          {Arr.map(characters, character => {
             const isInCampaign = character.campaignName != null;
 
             return (

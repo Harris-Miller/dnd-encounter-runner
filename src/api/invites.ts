@@ -1,4 +1,5 @@
 import { mutationOptions, queryOptions } from '@tanstack/react-query';
+import * as Arr from '@ts-fns/stdlib/array';
 
 import { supabase } from '../services/supabase';
 import type { Database } from '../types/database.gen';
@@ -55,7 +56,7 @@ export const queryMyCharactersWithCampaign = queryOptions({
       throw error;
     }
 
-    return data.map(rowToCharacterWithCampaign);
+    return Arr.map(data, rowToCharacterWithCampaign);
   },
   queryKey: ['characters', 'list-with-campaign'] as const,
 });

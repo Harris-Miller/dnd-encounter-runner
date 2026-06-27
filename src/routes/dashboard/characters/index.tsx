@@ -19,6 +19,7 @@ import {
 } from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import * as Arr from '@ts-fns/stdlib/array';
 import { useState } from 'react';
 import type { FC } from 'react';
 
@@ -90,8 +91,11 @@ const CharactersPage: FC = () => {
   };
 
   const characters = data ?? [];
-  const pendingDeleteCharacter =
-    pendingDeleteId == null ? null : (characters.find(character => character.id === pendingDeleteId) ?? null);
+  const pendingDeleteCharacter = (() => {
+    if (pendingDeleteId == null) return null;
+    const found = Arr.find(characters, character => character.id === pendingDeleteId);
+    return found instanceof Error ? null : found;
+  })();
   const createFormValid = isCharacterFormValid(createForm);
 
   return (
@@ -121,7 +125,7 @@ const CharactersPage: FC = () => {
 
       {!isLoading && !isError && characters.length > 0 && (
         <Stack spacing={2}>
-          {characters.map(character => (
+          {Arr.map(characters, character => (
             <Card key={character.id} variant="outlined">
               <Box sx={{ alignItems: 'center', display: 'flex' }}>
                 <CardActionArea

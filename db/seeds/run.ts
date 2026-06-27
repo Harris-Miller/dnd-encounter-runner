@@ -1,3 +1,5 @@
+import * as Arr from '@ts-fns/stdlib/array';
+
 import process from 'node:process';
 
 import { createSeedClient } from './connection.ts';
@@ -8,14 +10,14 @@ import { seedSpells } from './seedSpells.ts';
 
 const KNOWN_DATA_FILENAMES = ['magicItems.json', 'monsters.json', 'spells.json'] as const;
 
-const isKnownDataFilename = (name: string): boolean => (KNOWN_DATA_FILENAMES as readonly string[]).includes(name);
+const isKnownDataFilename = (name: string): boolean => Arr.includes(KNOWN_DATA_FILENAMES, name);
 
 const assertDataDirectoryIsSupported = (): void => {
   const files = discoverDataJsonFilenames();
-  const unknown = files.filter(f => !isKnownDataFilename(f));
-  if (unknown.length > 0) {
+  const unknown = Arr.filter(files, file => !isKnownDataFilename(file));
+  if (Arr.isNotEmpty(unknown)) {
     throw new Error(
-      `Unsupported JSON file(s) in data/: ${unknown.join(', ')}. Add a seed handler in db/seeds or remove the file.`,
+      `Unsupported JSON file(s) in data/: ${Arr.join(unknown, ', ')}. Add a seed handler in db/seeds or remove the file.`,
     );
   }
 };
@@ -38,10 +40,10 @@ const parseArgs = (argv: string[]): { appendOnly: boolean; targets: string[] } =
 const run = async (): Promise<void> => {
   assertDataDirectoryIsSupported();
 
-  const { appendOnly, targets } = parseArgs(process.argv.slice(2));
+  const { appendOnly, targets } = parseArgs(Arr.drop(process.argv, 2));
   const replaceExisting = !appendOnly;
 
-  const effectiveTargets = targets.length === 0 ? (['spells', 'monsters', 'magic-items'] as const) : targets;
+  const effectiveTargets = Arr.isEmpty(targets) ? (['spells', 'monsters', 'magic-items'] as const) : targets;
 
   const client = createSeedClient();
 

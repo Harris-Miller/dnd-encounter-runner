@@ -15,8 +15,7 @@
 - keep server/async state in TanStack Query: put Supabase access in `src/api/<resource>.ts`, export `queryOptions` / `mutationOptions`, consume via `useQuery` / `useMutation` in routes and components
 - apply encounter state changes through pure functions in `src/services/encounterReducer.ts` and the `useApplyTransform` hook (optimistic client reducer, then Supabase RPC, then authoritative server state)
 - use `ts-pattern` `match(...).exhaustive()` for discriminated unions (`Transform`, RPC dispatch, etc.)
-- use spread operators and `R.assocPath` for nested updates inside pure reducers/services, not in client stores
-- use native array methods (`.filter()`, `.map()`, `.sort()`) when they're clearer than Ramda equivalents
+- use the `@ts-fns/stdlib` package over method chaining for javascript primitives, Objects, or Arrays
 - use descriptive variable names like `nextCombatants`, `optimisticState`, `indexOfCombatant` to indicate transformed state
 - place encounter UI in `src/components/encounter/` and file routes under `src/routes/`
 - after `pnpm run db:migrate` (schema or RPC SQL), run `pnpm run db:gen-types`; when adding encounter transforms, update the reducer, `Transform` union, RPC migration, and `rpcParity.test.ts`
