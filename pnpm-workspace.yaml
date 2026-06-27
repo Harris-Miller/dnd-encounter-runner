@@ -2,7 +2,6 @@ allowBuilds:
   esbuild: true
   supabase: true
   unrs-resolver: true
+
 minimumReleaseAgeExclude:
-  - '@ts-fns/stdlib@0.2.1'
-overrides:
-  '@ts-fns/stdlib': link:../javascript/fp-utils
+  - '@ts-fns/stdlib'
