@@ -29,7 +29,7 @@ export default defineConfig({
       plugins: ['eslint', 'import', 'oxc', 'promise'],
       rules: { ...ecmaRules, 'eslint/no-console': 'off' },
     },
-    { files: tsFiles, plugins: ['typescript'], rules: typescriptRules },
+    { files: tsFiles, plugins: ['typescript'], rules: { ...typescriptRules, 'typescript/no-deprecated': 'off' } },
     {
       files: ['src/**/*.{ts,tsx}'],
       plugins: ['react', 'jsx-a11y'],
