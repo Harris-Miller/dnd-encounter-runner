@@ -1,17 +1,17 @@
-import { integer, pgTable, text } from 'drizzle-orm/pg-core';
+import { integer, snakeCase, text } from 'drizzle-orm/pg-core';
 
 import { createdAt, updatedAt, uuidFk, uuidFkCascade, uuidPk } from '../column.utils.ts';
 
 // import { damageTypes } from './general';
 
-export const mastery = pgTable.withRLS('mastery', {
+export const mastery = snakeCase.table.withRLS('mastery', {
   createdAt: createdAt(),
   description: text().notNull(),
   id: uuidPk(),
   updatedAt: updatedAt(),
 });
 
-export const weapons = pgTable.withRLS('weapons', {
+export const weapons = snakeCase.table.withRLS('weapons', {
   /** simple or martial */
   category: text().notNull(),
   /** melee or ranged */
@@ -26,7 +26,7 @@ export const weapons = pgTable.withRLS('weapons', {
   updatedAt: updatedAt(),
 });
 
-export const weaponProperties = pgTable.withRLS('weapon_properties', {
+export const weaponProperties = snakeCase.table.withRLS('weapon_properties', {
   createdAt: createdAt(),
   id: uuidPk(),
   name: text().notNull(),
@@ -36,7 +36,7 @@ export const weaponProperties = pgTable.withRLS('weapon_properties', {
   versatileDamageDie: text(),
 });
 
-export const weaponToWeaponProperties = pgTable.withRLS('weapon_to_weapon_properties', {
+export const weaponToWeaponProperties = snakeCase.table.withRLS('weapon_to_weapon_properties', {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
   weaponId: uuidFkCascade(() => weapons.id).notNull(),

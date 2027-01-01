@@ -12,7 +12,6 @@ if (dbUrl == null || dbUrl === '') {
 }
 
 export default defineConfig({
-  casing: 'snake_case',
   dbCredentials: {
     url: dbUrl,
   },

@@ -1,11 +1,11 @@
-import { integer, pgTable, text } from 'drizzle-orm/pg-core';
+import { integer, snakeCase, text } from 'drizzle-orm/pg-core';
 
 import { createdAt, updatedAt, uuidFkCascade, uuidFkSetNull, uuidPk } from '../column.utils.ts';
 
 import { campaigns } from './campaigns.ts';
 import { profiles } from './profile.ts';
 
-export const characters = pgTable.withRLS('characters', {
+export const characters = snakeCase.table.withRLS('characters', {
   armorClass: integer().notNull(),
   campaignId: uuidFkSetNull(() => campaigns.id),
   createdAt: createdAt(),

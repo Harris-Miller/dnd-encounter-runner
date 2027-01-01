@@ -1,4 +1,4 @@
-import { boolean, jsonb, pgTable, text } from 'drizzle-orm/pg-core';
+import { boolean, jsonb, snakeCase, text } from 'drizzle-orm/pg-core';
 
 import { createdAt, updatedAt, uuidFkCascade, uuidPk } from '../column.utils.ts';
 
@@ -14,7 +14,7 @@ const EMPTY_ENCOUNTER_STATE = {
   turnIndex: 0,
 } as const;
 
-export const encounters = pgTable.withRLS('encounters', {
+export const encounters = snakeCase.table.withRLS('encounters', {
   active: boolean().notNull().default(false),
   campaignId: uuidFkCascade(() => campaigns.id),
   createdAt: createdAt(),

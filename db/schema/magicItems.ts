@@ -1,4 +1,4 @@
-import { boolean, pgEnum, pgTable, text } from 'drizzle-orm/pg-core';
+import { boolean, pgEnum, snakeCase, text } from 'drizzle-orm/pg-core';
 
 import { createdAt, updatedAt, uuidPk } from '../column.utils.ts';
 
@@ -10,7 +10,7 @@ export const magicItemVariantRarityEnum = pgEnum('magic_item_variant_rarity', [
   'Very Rare',
 ]);
 
-export const magicItems = pgTable.withRLS('magic_items', {
+export const magicItems = snakeCase.table.withRLS('magic_items', {
   categorySpecifierText: text(),
   createdAt: createdAt(),
   ddbId: text(),

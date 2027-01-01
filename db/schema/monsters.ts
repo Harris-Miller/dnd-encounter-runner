@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { integer, pgTable, text } from 'drizzle-orm/pg-core';
+import { integer, snakeCase, text } from 'drizzle-orm/pg-core';
 
 import { createdAt, updatedAt, uuidPk } from '../column.utils.ts';
 
@@ -9,7 +9,7 @@ const textArray = () =>
     .notNull()
     .default(sql`ARRAY[]::text[]`);
 
-export const monsters = pgTable.withRLS('monsters', {
+export const monsters = snakeCase.table.withRLS('monsters', {
   actions: textArray(),
   alignment: text().notNull(),
   armorClass: integer().notNull(),

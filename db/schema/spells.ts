@@ -1,8 +1,8 @@
-import { boolean, integer, pgTable, text } from 'drizzle-orm/pg-core';
+import { boolean, integer, snakeCase, text } from 'drizzle-orm/pg-core';
 
 import { createdAt, updatedAt, uuidPk } from '../column.utils.ts';
 
-export const spells = pgTable.withRLS('spells', {
+export const spells = snakeCase.table.withRLS('spells', {
   castingTime: text().notNull(),
   createdAt: createdAt(),
   description: text(),

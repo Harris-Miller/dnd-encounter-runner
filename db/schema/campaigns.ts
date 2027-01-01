@@ -1,10 +1,10 @@
-import { pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { snakeCase, text, uuid } from 'drizzle-orm/pg-core';
 
 import { createdAt, updatedAt, uuidFkCascade, uuidPk } from '../column.utils.ts';
 
 import { profiles } from './profile.ts';
 
-export const campaigns = pgTable.withRLS('campaigns', {
+export const campaigns = snakeCase.table.withRLS('campaigns', {
   createdAt: createdAt(),
   id: uuidPk(),
   inviteId: uuid().unique(),
