@@ -1,6 +1,5 @@
 import * as Arr from '@ts-fns/stdlib/array';
 import * as Obj from '@ts-fns/stdlib/object';
-import * as Str from '@ts-fns/stdlib/string';
 import { useId, useMemo, useState } from 'react';
 import type { FC } from 'react';
 
@@ -34,8 +33,7 @@ const DAMAGE_TYPES = [
 
 const ATTACK_EVENT_TYPES: TriggerEvent[] = ['ON_ATTACK', 'ON_HIT', 'ON_MISS', 'ON_CRIT'];
 
-const formatKindLabel = (kind: string): string =>
-  Str.concat(Str.at.assert(kind, 0), Str.toLowerCase(Str.slice(kind, 1)));
+const formatKindLabel = (kind: string): string => kind.charAt(0) + kind.slice(1).toLowerCase();
 
 type DialogKind = 'attack' | 'damage' | 'spell' | null;
 
