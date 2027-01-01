@@ -64,7 +64,7 @@
     "drizzle-seed": "1.0.0-rc.5",
     "jsdom": "^31.3.0",
     "node-html-parser": "^7.1.0",
-    "oxfmt": "^0.81.0",
+    "oxfmt": "^0.85.0",
     "oxlint": "^1.100.0",
     "oxlint-config-harris": "^0.2.1",
     "oxlint-tsgolint": "^7.1.2000",
@@ -82,7 +82,7 @@
     },
     "runtime": {
       "name": "node",
-      "version": "26.14.0",
+      "version": "26.15.1",
       "onFail": "download"
     }
   }
