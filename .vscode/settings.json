@@ -1,7 +1,7 @@
 {
-  // "js/ts.experimental.useTsgo": true, // this turns on typescript@7 in vscode
-  // "js/ts.tsdk.path": "./node_modules/typescript",
-  // "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  "js/ts.experimental.useTsgo": true, // this turns on typescript@7 in vscode
+  "js/ts.tsdk.path": "./node_modules/typescript",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
   "editor.codeActionsOnSave": {
     "source.fixAll.oxc": "always",
     "source.format.oxc": "always"
@@ -18,5 +18,5 @@
     "**/.claude/**": true,
     "**/.cursor/**": true,
     "**/.turbo/**": true
-  },
+  }
 }
