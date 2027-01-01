@@ -1,4 +1,4 @@
-import { Match, Record } from 'effect';
+import { Match, Record as Rec } from 'effect';
 
 import type {
   ActiveEffect,
@@ -64,7 +64,7 @@ export const removeCombatant = (state: EncounterState, { combatantId }: RemoveCo
     throw new Error(`Combatant "${combatantId}" not found in encounter`);
   }
 
-  const nextCombatants = Record.remove(state.combatants, combatantId);
+  const nextCombatants = Rec.remove(state.combatants, combatantId);
   const nextOrder = state.initiativeOrder.filter(id => id !== combatantId);
   const clampedTurnIndex = Math.min(state.turnIndex, Math.max(0, nextOrder.length - 1));
 

@@ -80,11 +80,8 @@ const CharactersPage: FC = () => {
   };
 
   const characters = data ?? [];
-  const pendingDeleteCharacter = (() => {
-    if (pendingDeleteId == null) return null;
-    const found = characters.find(character => character.id === pendingDeleteId);
-    return found ?? null;
-  })();
+  const pendingDeleteCharacter =
+    pendingDeleteId == null ? null : (characters.find(character => character.id === pendingDeleteId) ?? null);
   const createFormValid = isCharacterFormValid(createForm);
 
   return (

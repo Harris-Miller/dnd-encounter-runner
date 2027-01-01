@@ -34,11 +34,10 @@ import type {
   EffectDescriptor,
   EffectExpiry,
   EffectSource,
-  StandardCondition,
   TickOn,
   TriggerEvent,
 } from '../../types/encounterState';
-import { STANDARD_CONDITION_IDS, TRIGGER_EVENT_TYPES } from '../../types/encounterState';
+import { StandardCondition, TRIGGER_EVENT_TYPES } from '../../types/encounterState';
 import { OptionSelect } from '../OptionSelect';
 import type { SelectOption } from '../OptionSelect';
 
@@ -359,9 +358,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
               <OptionSelect
                 id={`${fieldId}-source-condition`}
                 onValueChange={next => {
-                  if (STANDARD_CONDITION_IDS.includes(next as StandardCondition)) {
-                    handleConditionSelect(next as StandardCondition);
-                  }
+                  handleConditionSelect(Schema.decodeUnknownSync(StandardCondition)(next));
                 }}
                 options={conditionOptions}
                 value={conditionId}
@@ -484,7 +481,8 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
               <OptionSelect
                 id={`${fieldId}-descriptor-condition`}
                 onValueChange={next => {
-                  setDescriptorForm(current => ({ ...current, conditionId: next as StandardCondition }));
+                  const nextConditionId = Schema.decodeUnknownSync(StandardCondition)(next);
+                  setDescriptorForm(current => ({ ...current, conditionId: nextConditionId }));
                 }}
                 options={conditionOptions}
                 value={descriptorForm.conditionId}

@@ -22,7 +22,7 @@
 - match discriminated unions (`Transform`, RPC dispatch, Encounter Events) with effect `Match`: `Match.value(x).pipe(Match.discriminatorsExhaustive('<field>')({ … }))`. Narrow `unknown` UI values, such as select values and toggle groups, with `Schema.decodeUnknownSync`.
 - use overloads or a discriminated union for mutually exclusive options so TypeScript rejects invalid combinations at the call site.
 - use native ES2023 methods for arrays, objects and strings, choosing the non-mutating ones (`toSorted`, `toReversed`, spread). Reach for an `effect` module (`Order`, `Record.remove`, `Array.chunksOf`, `Random.shuffle`, `Schema.is`) only where native has no clean equivalent.
-- import effect modules by name from the package root (`import { Match, Schema } from 'effect'`), aliasing `Array as Arr` and `String as Str` because effect's versions shadow the globals
+- import effect modules by name from the package root (`import { Match, Schema } from 'effect'`), aliasing `Array as Arr`, `String as Str` and `Record as Rec` because effect's versions shadow the globals
 - use descriptive variable names like `nextCombatants`, `optimisticState`, `indexOfCombatant` to indicate transformed state
 - place encounter UI in `src/components/encounter/` and file routes under `src/routes/`
 - after `pnpm run db:migrate` (schema or RPC SQL), run `pnpm run db:gen-types`; when adding encounter transforms, update the reducer, `Transform` union, RPC migration, and `rpcParity.test.ts`

@@ -87,11 +87,8 @@ const CampaignsPage: FC = () => {
   };
 
   const campaigns = data ?? [];
-  const pendingDeleteCampaign = (() => {
-    if (pendingDeleteId == null) return null;
-    const found = campaigns.find(campaign => campaign.id === pendingDeleteId);
-    return found ?? null;
-  })();
+  const pendingDeleteCampaign =
+    pendingDeleteId == null ? null : (campaigns.find(campaign => campaign.id === pendingDeleteId) ?? null);
 
   return (
     <div className="flex flex-col gap-6">

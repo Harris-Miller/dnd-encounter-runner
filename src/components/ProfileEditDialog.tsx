@@ -23,6 +23,7 @@ import type { ProfileAvatarSource, UserProfile } from '../api/userProfile';
 import { resolveProfileAvatarUrl } from '../api/utils/resolveProfileAvatarUrl';
 
 const AvatarSourceOption = Schema.Literals(['oauth', 'uploaded']);
+type AvatarSourceOption = typeof AvatarSourceOption.Type;
 
 const decodeAvatarSourceSelection = Schema.decodeUnknownSync(Schema.Tuple([AvatarSourceOption]));
 
@@ -86,7 +87,7 @@ const ProfileEditForm: FC<ProfileEditFormProps> = ({ onClose, userProfile }) => 
       return;
     }
 
-    const [nextAvatarSource] = decodeAvatarSourceSelection(groupValue);
+    const [nextAvatarSource]: readonly [AvatarSourceOption] = decodeAvatarSourceSelection(groupValue);
     setDraftAvatarSource(nextAvatarSource);
   };
 

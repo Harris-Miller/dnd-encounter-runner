@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import type { Combatant } from '../../types/encounterState';
 
 const ReactionState = Schema.Literals(['available', 'used']);
+type ReactionState = typeof ReactionState.Type;
 
 const decodeReactionSelection = Schema.decodeUnknownSync(Schema.Tuple([ReactionState]));
 
@@ -68,7 +69,7 @@ export const CombatantDetailDrawer: FC<CombatantDetailDrawerProps> = ({
       return;
     }
 
-    const [nextReactionState] = decodeReactionSelection(groupValue);
+    const [nextReactionState]: readonly [ReactionState] = decodeReactionSelection(groupValue);
     onMarkReactionUsed(combatant.id, nextReactionState === 'used');
   };
 

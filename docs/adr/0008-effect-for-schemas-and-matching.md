@@ -6,7 +6,7 @@ The `effect` library (Effect-TS) provides the domain schemas and the pattern mat
 
 - **Zod, ts-pattern and `@ts-fns/stdlib`.** These were the previous stack. Zod and ts-pattern were replaced one-for-one. `@ts-fns/stdlib` returned `Error` values from lookups and short-circuited its `pipe` on them; native methods with `?? null` or a descriptive throw replaced it. Its `Str.concat` was never implemented and crashed the Record Event card.
 - **Effect `Array`/`String`/`Record` modules for all collection work.** Rejected because native methods already cover most of it, and `Option` adds nothing over `T | undefined` under strict TypeScript.
-- **`effect/<Module>` subpath imports.** Rejected in favour of root named imports, which oxlint enforces. `Array` and `String` are aliased (`Arr`, `Str`) because Effect's modules lack globals such as `Array.from` and `String.fromCharCode`.
+- **`effect/<Module>` subpath imports.** Rejected in favour of root named imports, which oxlint enforces. `Array`, `String` and `Record` are aliased (`Arr`, `Str`, `Rec`) because Effect's modules lack globals such as `Array.from` and `String.fromCharCode`.
 - **Effect `Optic` for reducer updates.** Rejected for a native `replaceCombatant` helper, because every call site already fetches the Combatant through `requireCombatant` to get a descriptive error.
 
 ## Consequences

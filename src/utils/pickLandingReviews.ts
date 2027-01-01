@@ -27,7 +27,7 @@ export const pickLandingReviews = (reviewers: readonly LandingReviewer[]): Displ
 
   const shuffledReviewers = Effect.runSync(Random.shuffle(reviewers));
 
-  return shuffledReviewers.slice(0, LANDING_REVIEW_DISPLAY_COUNT).map(reviewer => {
+  return shuffledReviewers.slice(0, count).map(reviewer => {
     const reviewIndex = Math.floor(Math.random() * reviewer.reviews.length);
     const text = reviewer.reviews[reviewIndex]!;
 
