@@ -3,8 +3,11 @@
   "compilerOptions": {
     "plugins": [
       {
-        "name": "@effect/tsgo",
-        "ignoreEffectSuggestionsInTscExitCode": false
+        "name": "@effect/language-service",
+        "ignoreEffectSuggestionsInTscExitCode": false,
+        "diagnosticSeverity": {
+          "unstableApiUsage": "off"
+        }
       }
     ]
   },

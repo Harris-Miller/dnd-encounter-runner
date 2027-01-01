@@ -30,7 +30,25 @@ export default defineConfig({
       plugins: ['eslint', 'import', 'oxc', 'promise'],
       rules: { ...ecmaRules, 'eslint/no-console': 'off' },
     },
-    { files: tsFiles, plugins: ['typescript'], rules: { ...typescriptRules, 'typescript/no-deprecated': 'off' } },
+    {
+      files: tsFiles,
+      plugins: ['typescript'],
+      rules: {
+        ...typescriptRules,
+        'eslint/no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['effect/*'],
+                message: "Import effect modules from the package root, e.g. `import { Schema } from 'effect'`.",
+              },
+            ],
+          },
+        ],
+        'typescript/no-deprecated': 'off',
+      },
+    },
     {
       files: ['src/**/*.{ts,tsx}'],
       plugins: ['react', 'jsx-a11y'],

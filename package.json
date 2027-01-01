@@ -22,6 +22,7 @@
     "lint": "oxlint --fix",
     "lint:check": "oxlint",
     "parse:magic-items": "node scripts/parseMagicItems.ts",
+    "prepare": "effect-tsgo patch --typescript",
     "preview": "vite preview",
     "routes:gen": "tsr generate",
     "test": "vitest",
