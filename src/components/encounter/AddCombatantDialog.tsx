@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import * as Arr from '@ts-fns/stdlib/array';
+import { Schema } from 'effect';
 import { useId, useMemo, useState } from 'react';
 import type { FC } from 'react';
-import { match } from 'ts-pattern';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -25,7 +25,8 @@ import type { MonsterSummary } from '../../api/monsters';
 import type { Combatant, CombatantType } from '../../types/encounterState';
 import { DEFAULT_ACTION_ECONOMY } from '../../types/encounterState';
 
-type Mode = 'character-roster' | 'custom' | 'monster-index';
+const Mode = Schema.Literals(['character-roster', 'custom', 'monster-index']);
+type Mode = typeof Mode.Type;
 
 const COMBATANT_TYPE_ITEMS: { label: string; value: CombatantType }[] = [
   { label: 'Character (Player)', value: 'character' },
@@ -80,12 +81,7 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
   const monsters: MonsterSummary[] = monstersQuery.data ?? [];
 
   const handleModeChange = (nextModeValue: unknown) => {
-    const nextMode = match(nextModeValue)
-      .returnType<Mode>()
-      .with('character-roster', 'custom', 'monster-index', value => value)
-      .otherwise(() => {
-        throw new Error(`Unexpected add combatant mode: ${String(nextModeValue)}`);
-      });
+    const nextMode = Schema.decodeUnknownSync(Mode)(nextModeValue);
 
     setMode(nextMode);
     setSelectedCharacterId(null);

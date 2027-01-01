@@ -1,9 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import * as Arr from '@ts-fns/stdlib/array';
+import { Schema } from 'effect';
 import { CameraIcon, UserIcon } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import type { ChangeEvent, FC } from 'react';
-import { match, P } from 'ts-pattern';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -22,6 +21,10 @@ import {
 } from '../api/userProfile';
 import type { ProfileAvatarSource, UserProfile } from '../api/userProfile';
 import { resolveProfileAvatarUrl } from '../api/utils/resolveProfileAvatarUrl';
+
+const AvatarSourceOption = Schema.Literals(['oauth', 'uploaded']);
+
+const decodeAvatarSourceSelection = Schema.decodeUnknownSync(Schema.Tuple([AvatarSourceOption]));
 
 type ProfileEditDialogProps = {
   onClose: () => void;
@@ -78,15 +81,13 @@ const ProfileEditForm: FC<ProfileEditFormProps> = ({ onClose, userProfile }) => 
   })();
 
   const handleAvatarSourceChange = (groupValue: string[]) => {
-    match(groupValue)
-      .with([P.union('oauth', 'uploaded')], ([nextAvatarSource]) => {
-        setDraftAvatarSource(nextAvatarSource);
-      })
-      // Pressing the selected item again empties the group; keep the current source.
-      .with([], () => undefined)
-      .otherwise(() => {
-        throw new Error(`Unexpected avatar source selection: ${Arr.join(groupValue, ', ')}`);
-      });
+    // Pressing the selected item again empties the group; keep the current source.
+    if (groupValue.length === 0) {
+      return;
+    }
+
+    const [nextAvatarSource] = decodeAvatarSourceSelection(groupValue);
+    setDraftAvatarSource(nextAvatarSource);
   };
 
   const handlePhotoButtonClick = () => {

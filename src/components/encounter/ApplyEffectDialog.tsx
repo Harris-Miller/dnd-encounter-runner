@@ -3,9 +3,9 @@ import * as Arr from '@ts-fns/stdlib/array';
 import * as Func from '@ts-fns/stdlib/function';
 import * as Obj from '@ts-fns/stdlib/object';
 import * as Str from '@ts-fns/stdlib/string';
+import { Schema } from 'effect';
 import { useId, useMemo, useState } from 'react';
 import type { FC } from 'react';
-import { match } from 'ts-pattern';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -46,7 +46,8 @@ import { STANDARD_CONDITION_IDS, TRIGGER_EVENT_TYPES } from '../../types/encount
 import { OptionSelect } from '../OptionSelect';
 import type { SelectOption } from '../OptionSelect';
 
-type Source = 'condition' | 'custom' | 'item' | 'spell';
+const Source = Schema.Literals(['condition', 'custom', 'item', 'spell']);
+type Source = typeof Source.Type;
 
 type DescriptorKind = EffectDescriptor['kind'];
 
@@ -214,12 +215,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
   };
 
   const handleSourceChange = (nextSourceValue: unknown) => {
-    const nextSource = match(nextSourceValue)
-      .returnType<Source>()
-      .with('condition', 'custom', 'item', 'spell', value => value)
-      .otherwise(() => {
-        throw new Error(`Unexpected effect source: ${String(nextSourceValue)}`);
-      });
+    const nextSource = Schema.decodeUnknownSync(Source)(nextSourceValue);
 
     setSource(nextSource);
     setRefId(null);

@@ -1,9 +1,9 @@
 import * as Arr from '@ts-fns/stdlib/array';
 import * as Func from '@ts-fns/stdlib/function';
+import { Schema } from 'effect';
 import { BellRingIcon, CheckIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
-import { match, P } from 'ts-pattern';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -40,7 +40,10 @@ const REMINDER_KIND_VARIANT: Record<Reminder['kind'], BadgeVariant> = {
   reaction_prompt: 'destructive',
 };
 
-type FilterMode = 'active' | 'all';
+const FilterMode = Schema.Literals(['active', 'all']);
+type FilterMode = typeof FilterMode.Type;
+
+const decodeFilterSelection = Schema.decodeUnknownSync(Schema.Tuple([FilterMode]));
 
 export interface ReminderPanelProps {
   onDismissReminder: (reminderId: string) => void;
@@ -67,15 +70,13 @@ export const ReminderPanel: FC<ReminderPanelProps> = ({ onDismissReminder, state
   const activeCount = Arr.length(activeReminders);
 
   const handleFilterChange = (groupValue: string[]) => {
-    match(groupValue)
-      .with([P.union('active', 'all')], ([nextFilter]) => {
-        setFilter(nextFilter);
-      })
-      // Pressing the selected item again empties the group; keep the current filter.
-      .with([], () => undefined)
-      .otherwise(() => {
-        throw new Error(`Unexpected reminder filter selection: ${Arr.join(groupValue, ', ')}`);
-      });
+    // Pressing the selected item again empties the group; keep the current filter.
+    if (groupValue.length === 0) {
+      return;
+    }
+
+    const [nextFilter] = decodeFilterSelection(groupValue);
+    setFilter(nextFilter);
   };
 
   return (

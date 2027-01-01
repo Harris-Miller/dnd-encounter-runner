@@ -1,8 +1,8 @@
 import * as Arr from '@ts-fns/stdlib/array';
+import { Schema } from 'effect';
 import { HeartIcon, HeartPulseIcon, MinusIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { FC } from 'react';
-import { match } from 'ts-pattern';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 
 import type { Combatant } from '../../types/encounterState';
+
+const ReactionState = Schema.Literals(['available', 'used']);
+
+const decodeReactionSelection = Schema.decodeUnknownSync(Schema.Tuple([ReactionState]));
 
 export interface CombatantDetailDrawerProps {
   combatant: Combatant | null;
@@ -60,18 +64,13 @@ export const CombatantDetailDrawer: FC<CombatantDetailDrawerProps> = ({
       throw new Error('Reaction changed while no combatant is selected');
     }
 
-    match(groupValue)
-      .with(['available'], () => {
-        onMarkReactionUsed(combatant.id, false);
-      })
-      .with(['used'], () => {
-        onMarkReactionUsed(combatant.id, true);
-      })
-      // Pressing the selected item again empties the group; keep the current state.
-      .with([], () => undefined)
-      .otherwise(() => {
-        throw new Error(`Unexpected reaction selection: ${Arr.join(groupValue, ', ')}`);
-      });
+    // Pressing the selected item again empties the group; keep the current state.
+    if (groupValue.length === 0) {
+      return;
+    }
+
+    const [nextReactionState] = decodeReactionSelection(groupValue);
+    onMarkReactionUsed(combatant.id, nextReactionState === 'used');
   };
 
   return (

@@ -3,7 +3,7 @@ import type { UseMutationResult } from '@tanstack/react-query';
 import * as Arr from '@ts-fns/stdlib/array';
 import * as Func from '@ts-fns/stdlib/function';
 import * as Obj from '@ts-fns/stdlib/object';
-import { match } from 'ts-pattern';
+import { Match } from 'effect';
 
 import { applyTransform } from '../services/encounterReducer';
 import type { Transform } from '../services/encounterReducer';
@@ -217,99 +217,65 @@ const dispatchTransform = async (
   transform: Transform,
   nextState: EncounterState,
 ): Promise<EncounterState> => {
-  const result = await match(transform)
-    .with(
-      { type: 'adjustHp' },
-      async ({ input }) =>
-        await supabase.rpc('encounter_adjust_hp', {
-          p_combatant_id: input.combatantId,
-          p_delta: input.delta,
-          p_encounter_id: encounterId,
-        }),
-    )
-    .with(
-      { type: 'markReactionUsed' },
-      async ({ input }) =>
-        await supabase.rpc('encounter_mark_reaction_used', {
-          p_combatant_id: input.combatantId,
-          p_encounter_id: encounterId,
-          p_used: input.used,
-        }),
-    )
-    .with(
-      { type: 'applyEffect' },
-      async ({ input }) =>
-        await supabase.rpc('encounter_apply_effect', {
-          p_combatant_id: input.combatantId,
-          p_effect: input.effect,
-          p_encounter_id: encounterId,
-        }),
-    )
-    .with(
-      { type: 'removeEffect' },
-      async ({ input }) =>
-        await supabase.rpc('encounter_remove_effect', {
-          p_combatant_id: input.combatantId,
-          p_effect_id: input.effectId,
-          p_encounter_id: encounterId,
-        }),
-    )
-    .with(
-      { type: 'setInitiative' },
-      async ({ input }) =>
-        await supabase.rpc('encounter_set_initiative', {
-          p_combatant_id: input.combatantId,
-          p_encounter_id: encounterId,
-          p_initiative: input.initiative,
-        }),
-    )
-    .with(
-      { type: 'removeCombatant' },
-      async ({ input }) =>
-        await supabase.rpc('encounter_remove_combatant', {
-          p_combatant_id: input.combatantId,
-          p_encounter_id: encounterId,
-        }),
-    )
-    .with(
-      { type: 'dismissReminder' },
-      async ({ input }) =>
-        await supabase.rpc('encounter_dismiss_reminder', {
-          p_encounter_id: encounterId,
-          p_reminder_id: input.reminderId,
-        }),
-    )
-    .with(
-      { type: 'addCombatant' },
-      async ({ input }) =>
+  const result = await Match.value(transform).pipe(
+    Match.discriminatorsExhaustive('type')({
+      addCombatant: async ({ input }) =>
         await supabase.rpc('encounter_add_combatant', {
           p_combatant: input.combatant,
           p_encounter_id: encounterId,
           p_next_initiative_order: nextState.initiativeOrder,
         }),
-    )
-    .with(
-      { type: 'resetActionEconomy' },
-      async () =>
+      adjustHp: async ({ input }) =>
+        await supabase.rpc('encounter_adjust_hp', {
+          p_combatant_id: input.combatantId,
+          p_delta: input.delta,
+          p_encounter_id: encounterId,
+        }),
+      advanceRound: async () =>
+        await supabase.rpc('encounter_advance_round', { p_encounter_id: encounterId, p_next_state: nextState }),
+      advanceTurn: async () =>
+        await supabase.rpc('encounter_advance_turn', { p_encounter_id: encounterId, p_next_state: nextState }),
+      applyEffect: async ({ input }) =>
+        await supabase.rpc('encounter_apply_effect', {
+          p_combatant_id: input.combatantId,
+          p_effect: input.effect,
+          p_encounter_id: encounterId,
+        }),
+      dismissReminder: async ({ input }) =>
+        await supabase.rpc('encounter_dismiss_reminder', {
+          p_encounter_id: encounterId,
+          p_reminder_id: input.reminderId,
+        }),
+      markReactionUsed: async ({ input }) =>
+        await supabase.rpc('encounter_mark_reaction_used', {
+          p_combatant_id: input.combatantId,
+          p_encounter_id: encounterId,
+          p_used: input.used,
+        }),
+      recordEvent: async () =>
+        await supabase.rpc('encounter_record_event', { p_encounter_id: encounterId, p_next_state: nextState }),
+      removeCombatant: async ({ input }) =>
+        await supabase.rpc('encounter_remove_combatant', {
+          p_combatant_id: input.combatantId,
+          p_encounter_id: encounterId,
+        }),
+      removeEffect: async ({ input }) =>
+        await supabase.rpc('encounter_remove_effect', {
+          p_combatant_id: input.combatantId,
+          p_effect_id: input.effectId,
+          p_encounter_id: encounterId,
+        }),
+      resetActionEconomy: async () =>
         // Reset is just a state-equivalent of recordEvent without an event; reuse advance_turn pathway
         await supabase.rpc('encounter_record_event', { p_encounter_id: encounterId, p_next_state: nextState }),
-    )
-    .with(
-      { type: 'advanceTurn' },
-      async () =>
-        await supabase.rpc('encounter_advance_turn', { p_encounter_id: encounterId, p_next_state: nextState }),
-    )
-    .with(
-      { type: 'advanceRound' },
-      async () =>
-        await supabase.rpc('encounter_advance_round', { p_encounter_id: encounterId, p_next_state: nextState }),
-    )
-    .with(
-      { type: 'recordEvent' },
-      async () =>
-        await supabase.rpc('encounter_record_event', { p_encounter_id: encounterId, p_next_state: nextState }),
-    )
-    .exhaustive();
+      setInitiative: async ({ input }) =>
+        await supabase.rpc('encounter_set_initiative', {
+          p_combatant_id: input.combatantId,
+          p_encounter_id: encounterId,
+          p_initiative: input.initiative,
+        }),
+    }),
+  );
 
   if (result.error != null) {
     throw result.error;

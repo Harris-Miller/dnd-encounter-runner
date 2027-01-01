@@ -1,6 +1,6 @@
 import * as Lens from '@ts-fns/stdlib/lens';
 import * as Obj from '@ts-fns/stdlib/object';
-import { match } from 'ts-pattern';
+import { Match } from 'effect';
 
 import type {
   ActiveEffect,
@@ -443,17 +443,19 @@ export type Transform =
  * transform descriptor.
  */
 export const applyTransform = (state: EncounterState, transform: Transform): EncounterState =>
-  match(transform)
-    .with({ type: 'addCombatant' }, ({ input }) => addCombatant(state, input))
-    .with({ type: 'removeCombatant' }, ({ input }) => removeCombatant(state, input))
-    .with({ type: 'adjustHp' }, ({ input }) => adjustHp(state, input))
-    .with({ type: 'setInitiative' }, ({ input }) => setInitiative(state, input))
-    .with({ type: 'markReactionUsed' }, ({ input }) => markReactionUsed(state, input))
-    .with({ type: 'resetActionEconomy' }, ({ input }) => resetActionEconomy(state, input))
-    .with({ type: 'applyEffect' }, ({ input }) => applyEffect(state, input))
-    .with({ type: 'removeEffect' }, ({ input }) => removeEffect(state, input))
-    .with({ type: 'dismissReminder' }, ({ input }) => dismissReminder(state, input))
-    .with({ type: 'recordEvent' }, ({ input }) => recordEvent(state, input))
-    .with({ type: 'advanceTurn' }, ({ input }) => advanceTurn(state, input))
-    .with({ type: 'advanceRound' }, ({ input }) => advanceRound(state, input))
-    .exhaustive();
+  Match.value(transform).pipe(
+    Match.discriminatorsExhaustive('type')({
+      addCombatant: ({ input }) => addCombatant(state, input),
+      adjustHp: ({ input }) => adjustHp(state, input),
+      advanceRound: ({ input }) => advanceRound(state, input),
+      advanceTurn: ({ input }) => advanceTurn(state, input),
+      applyEffect: ({ input }) => applyEffect(state, input),
+      dismissReminder: ({ input }) => dismissReminder(state, input),
+      markReactionUsed: ({ input }) => markReactionUsed(state, input),
+      recordEvent: ({ input }) => recordEvent(state, input),
+      removeCombatant: ({ input }) => removeCombatant(state, input),
+      removeEffect: ({ input }) => removeEffect(state, input),
+      resetActionEconomy: ({ input }) => resetActionEconomy(state, input),
+      setInitiative: ({ input }) => setInitiative(state, input),
+    }),
+  );

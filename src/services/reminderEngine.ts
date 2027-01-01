@@ -1,7 +1,7 @@
 import * as Arr from '@ts-fns/stdlib/array';
 import * as Obj from '@ts-fns/stdlib/object';
 import * as Str from '@ts-fns/stdlib/string';
-import { match } from 'ts-pattern';
+import { Match } from 'effect';
 
 import type {
   ActiveEffect,
@@ -215,38 +215,26 @@ const concentrationSaveReminders = (
 };
 
 const eventInvolvesCombatant = (event: EncounterEvent, combatantId: string): boolean =>
-  match(event)
-    .with({ type: 'START_OF_TURN' }, ({ combatantId: id }) => id === combatantId)
-    .with({ type: 'END_OF_TURN' }, ({ combatantId: id }) => id === combatantId)
-    .with(
-      { type: 'ON_ATTACK' },
-      ({ payload }) => payload.attackerCombatantId === combatantId || payload.targetCombatantId === combatantId,
-    )
-    .with(
-      { type: 'ON_HIT' },
-      ({ payload }) => payload.attackerCombatantId === combatantId || payload.targetCombatantId === combatantId,
-    )
-    .with(
-      { type: 'ON_CRIT' },
-      ({ payload }) => payload.attackerCombatantId === combatantId || payload.targetCombatantId === combatantId,
-    )
-    .with(
-      { type: 'ON_MISS' },
-      ({ payload }) => payload.attackerCombatantId === combatantId || payload.targetCombatantId === combatantId,
-    )
-    .with(
-      { type: 'ON_DAMAGE' },
-      ({ payload }) => payload.targetCombatantId === combatantId || payload.sourceCombatantId === combatantId,
-    )
-    .with(
-      { type: 'ON_SPELL_CAST' },
-      ({ payload }) =>
+  Match.value(event).pipe(
+    Match.discriminatorsExhaustive('type')({
+      END_OF_ROUND: () => true,
+      END_OF_TURN: ({ combatantId: id }) => id === combatantId,
+      ON_ATTACK: ({ payload }) =>
+        payload.attackerCombatantId === combatantId || payload.targetCombatantId === combatantId,
+      ON_CRIT: ({ payload }) =>
+        payload.attackerCombatantId === combatantId || payload.targetCombatantId === combatantId,
+      ON_DAMAGE: ({ payload }) =>
+        payload.targetCombatantId === combatantId || payload.sourceCombatantId === combatantId,
+      ON_HIT: ({ payload }) => payload.attackerCombatantId === combatantId || payload.targetCombatantId === combatantId,
+      ON_MISS: ({ payload }) =>
+        payload.attackerCombatantId === combatantId || payload.targetCombatantId === combatantId,
+      ON_REACTION_USED: ({ payload }) => payload.combatantId === combatantId,
+      ON_SPELL_CAST: ({ payload }) =>
         payload.casterCombatantId === combatantId || Arr.includes(payload.targetCombatantIds, combatantId),
-    )
-    .with({ type: 'ON_REACTION_USED' }, ({ payload }) => payload.combatantId === combatantId)
-    .with({ type: 'START_OF_ROUND' }, () => true)
-    .with({ type: 'END_OF_ROUND' }, () => true)
-    .exhaustive();
+      START_OF_ROUND: () => true,
+      START_OF_TURN: ({ combatantId: id }) => id === combatantId,
+    }),
+  );
 
 const reactionPromptReminders = (
   state: EncounterState,
@@ -332,29 +320,31 @@ export const generateReminders = (
   event: EncounterEvent,
   factories: ReminderFactories,
 ): Reminder[] =>
-  match(event)
-    .with({ type: 'ON_CRIT' }, evt => [
-      ...critImmunityReminders(state, evt, factories),
-      ...reactionPromptReminders(state, evt, factories),
-    ])
-    .with({ type: 'ON_DAMAGE' }, evt => [
-      ...damageModifierReminders(state, evt, factories),
-      ...concentrationSaveReminders(state, evt, factories),
-      ...reactionPromptReminders(state, evt, factories),
-    ])
-    .with({ type: 'ON_SPELL_CAST' }, evt => reactionPromptReminders(state, evt, factories))
-    .with({ type: 'ON_HIT' }, evt => reactionPromptReminders(state, evt, factories))
-    .with({ type: 'ON_ATTACK' }, evt => reactionPromptReminders(state, evt, factories))
-    .with({ type: 'ON_MISS' }, evt => reactionPromptReminders(state, evt, factories))
-    .with({ type: 'START_OF_TURN' }, evt => [
-      ...conditionTickReminders(state, evt, factories),
-      ...reactionPromptReminders(state, evt, factories),
-    ])
-    .with({ type: 'END_OF_TURN' }, evt => [
-      ...conditionTickReminders(state, evt, factories),
-      ...reactionPromptReminders(state, evt, factories),
-    ])
-    .with({ type: 'START_OF_ROUND' }, () => [])
-    .with({ type: 'END_OF_ROUND' }, () => [])
-    .with({ type: 'ON_REACTION_USED' }, () => [])
-    .exhaustive();
+  Match.value(event).pipe(
+    Match.discriminatorsExhaustive('type')({
+      END_OF_ROUND: () => [],
+      END_OF_TURN: evt => [
+        ...conditionTickReminders(state, evt, factories),
+        ...reactionPromptReminders(state, evt, factories),
+      ],
+      ON_ATTACK: evt => reactionPromptReminders(state, evt, factories),
+      ON_CRIT: evt => [
+        ...critImmunityReminders(state, evt, factories),
+        ...reactionPromptReminders(state, evt, factories),
+      ],
+      ON_DAMAGE: evt => [
+        ...damageModifierReminders(state, evt, factories),
+        ...concentrationSaveReminders(state, evt, factories),
+        ...reactionPromptReminders(state, evt, factories),
+      ],
+      ON_HIT: evt => reactionPromptReminders(state, evt, factories),
+      ON_MISS: evt => reactionPromptReminders(state, evt, factories),
+      ON_REACTION_USED: () => [],
+      ON_SPELL_CAST: evt => reactionPromptReminders(state, evt, factories),
+      START_OF_ROUND: () => [],
+      START_OF_TURN: evt => [
+        ...conditionTickReminders(state, evt, factories),
+        ...reactionPromptReminders(state, evt, factories),
+      ],
+    }),
+  );
