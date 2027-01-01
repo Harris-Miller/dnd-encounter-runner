@@ -9,34 +9,24 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SignUpRouteImport } from './routes/sign-up'
-import { Route as SignOutRouteImport } from './routes/sign-out'
-import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SignOutRouteImport } from './routes/sign-out'
+import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
-import { Route as DashboardEncountersIndexRouteImport } from './routes/dashboard/encounters/index'
-import { Route as DashboardCharactersIndexRouteImport } from './routes/dashboard/characters/index'
 import { Route as DashboardCampaignsIndexRouteImport } from './routes/dashboard/campaigns/index'
-import { Route as DashboardInviteInviteIdRouteImport } from './routes/dashboard/invite/$inviteId'
-import { Route as DashboardEncountersEncounterIdRouteImport } from './routes/dashboard/encounters/$encounterId'
-import { Route as DashboardCharactersCharacterIdRouteImport } from './routes/dashboard/characters/$characterId'
 import { Route as DashboardCampaignsCampaignIdRouteImport } from './routes/dashboard/campaigns/$campaignId'
+import { Route as DashboardCharactersIndexRouteImport } from './routes/dashboard/characters/index'
+import { Route as DashboardCharactersCharacterIdRouteImport } from './routes/dashboard/characters/$characterId'
+import { Route as DashboardEncountersIndexRouteImport } from './routes/dashboard/encounters/index'
+import { Route as DashboardEncountersEncounterIdRouteImport } from './routes/dashboard/encounters/$encounterId'
+import { Route as DashboardInviteInviteIdRouteImport } from './routes/dashboard/invite/$inviteId'
 
-const SignUpRoute = SignUpRouteImport.update({
-  id: '/sign-up',
-  path: '/sign-up',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignOutRoute = SignOutRouteImport.update({
-  id: '/sign-out',
-  path: '/sign-out',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignInRoute = SignInRouteImport.update({
-  id: '/sign-in',
-  path: '/sign-in',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SplatRoute = SplatRouteImport.update({
@@ -49,9 +39,19 @@ const DashboardRouteRoute = DashboardRouteRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignOutRoute = SignOutRouteImport.update({
+  id: '/sign-out',
+  path: '/sign-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpRoute = SignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -59,10 +59,15 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
-const DashboardEncountersIndexRoute =
-  DashboardEncountersIndexRouteImport.update({
-    id: '/encounters/',
-    path: '/encounters/',
+const DashboardCampaignsIndexRoute = DashboardCampaignsIndexRouteImport.update({
+  id: '/campaigns/',
+  path: '/campaigns/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardCampaignsCampaignIdRoute =
+  DashboardCampaignsCampaignIdRouteImport.update({
+    id: '/campaigns/$campaignId',
+    path: '/campaigns/$campaignId',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
 const DashboardCharactersIndexRoute =
@@ -71,34 +76,29 @@ const DashboardCharactersIndexRoute =
     path: '/characters/',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
-const DashboardCampaignsIndexRoute = DashboardCampaignsIndexRouteImport.update({
-  id: '/campaigns/',
-  path: '/campaigns/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardInviteInviteIdRoute = DashboardInviteInviteIdRouteImport.update({
-  id: '/invite/$inviteId',
-  path: '/invite/$inviteId',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardEncountersEncounterIdRoute =
-  DashboardEncountersEncounterIdRouteImport.update({
-    id: '/encounters/$encounterId',
-    path: '/encounters/$encounterId',
-    getParentRoute: () => DashboardRouteRoute,
-  } as any)
 const DashboardCharactersCharacterIdRoute =
   DashboardCharactersCharacterIdRouteImport.update({
     id: '/characters/$characterId',
     path: '/characters/$characterId',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
-const DashboardCampaignsCampaignIdRoute =
-  DashboardCampaignsCampaignIdRouteImport.update({
-    id: '/campaigns/$campaignId',
-    path: '/campaigns/$campaignId',
+const DashboardEncountersIndexRoute =
+  DashboardEncountersIndexRouteImport.update({
+    id: '/encounters/',
+    path: '/encounters/',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
+const DashboardEncountersEncounterIdRoute =
+  DashboardEncountersEncounterIdRouteImport.update({
+    id: '/encounters/$encounterId',
+    path: '/encounters/$encounterId',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardInviteInviteIdRoute = DashboardInviteInviteIdRouteImport.update({
+  id: '/invite/$inviteId',
+  path: '/invite/$inviteId',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -209,25 +209,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sign-up': {
-      id: '/sign-up'
-      path: '/sign-up'
-      fullPath: '/sign-up'
-      preLoaderRoute: typeof SignUpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-out': {
-      id: '/sign-out'
-      path: '/sign-out'
-      fullPath: '/sign-out'
-      preLoaderRoute: typeof SignOutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in': {
-      id: '/sign-in'
-      path: '/sign-in'
-      fullPath: '/sign-in'
-      preLoaderRoute: typeof SignInRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$': {
@@ -244,11 +230,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-out': {
+      id: '/sign-out'
+      path: '/sign-out'
+      fullPath: '/sign-out'
+      preLoaderRoute: typeof SignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up': {
+      id: '/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof SignUpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -258,11 +258,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
-    '/dashboard/encounters/': {
-      id: '/dashboard/encounters/'
-      path: '/encounters'
-      fullPath: '/dashboard/encounters/'
-      preLoaderRoute: typeof DashboardEncountersIndexRouteImport
+    '/dashboard/campaigns/': {
+      id: '/dashboard/campaigns/'
+      path: '/campaigns'
+      fullPath: '/dashboard/campaigns/'
+      preLoaderRoute: typeof DashboardCampaignsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/campaigns/$campaignId': {
+      id: '/dashboard/campaigns/$campaignId'
+      path: '/campaigns/$campaignId'
+      fullPath: '/dashboard/campaigns/$campaignId'
+      preLoaderRoute: typeof DashboardCampaignsCampaignIdRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/dashboard/characters/': {
@@ -272,18 +279,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCharactersIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
-    '/dashboard/campaigns/': {
-      id: '/dashboard/campaigns/'
-      path: '/campaigns'
-      fullPath: '/dashboard/campaigns/'
-      preLoaderRoute: typeof DashboardCampaignsIndexRouteImport
+    '/dashboard/characters/$characterId': {
+      id: '/dashboard/characters/$characterId'
+      path: '/characters/$characterId'
+      fullPath: '/dashboard/characters/$characterId'
+      preLoaderRoute: typeof DashboardCharactersCharacterIdRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
-    '/dashboard/invite/$inviteId': {
-      id: '/dashboard/invite/$inviteId'
-      path: '/invite/$inviteId'
-      fullPath: '/dashboard/invite/$inviteId'
-      preLoaderRoute: typeof DashboardInviteInviteIdRouteImport
+    '/dashboard/encounters/': {
+      id: '/dashboard/encounters/'
+      path: '/encounters'
+      fullPath: '/dashboard/encounters/'
+      preLoaderRoute: typeof DashboardEncountersIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/dashboard/encounters/$encounterId': {
@@ -293,18 +300,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardEncountersEncounterIdRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
-    '/dashboard/characters/$characterId': {
-      id: '/dashboard/characters/$characterId'
-      path: '/characters/$characterId'
-      fullPath: '/dashboard/characters/$characterId'
-      preLoaderRoute: typeof DashboardCharactersCharacterIdRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/campaigns/$campaignId': {
-      id: '/dashboard/campaigns/$campaignId'
-      path: '/campaigns/$campaignId'
-      fullPath: '/dashboard/campaigns/$campaignId'
-      preLoaderRoute: typeof DashboardCampaignsCampaignIdRouteImport
+    '/dashboard/invite/$inviteId': {
+      id: '/dashboard/invite/$inviteId'
+      path: '/invite/$inviteId'
+      fullPath: '/dashboard/invite/$inviteId'
+      preLoaderRoute: typeof DashboardInviteInviteIdRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
   }
