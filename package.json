@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@effect/atom-react": "^4.2.3",
     "@fontsource-variable/dm-sans": "^6.0.2",
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.109.0",
@@ -40,6 +41,7 @@
     "@ts-fns/stdlib": "^0.3.0",
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
+    "effect": "^4.2.3",
     "lucide-react": "^1.98.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -51,6 +53,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@effect/tsgo": "^0.81.1",
+    "@effect/vitest": "^4.2.3",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-cli": "^1.168.4",
     "@testing-library/jest-dom": "^8.0.0",
