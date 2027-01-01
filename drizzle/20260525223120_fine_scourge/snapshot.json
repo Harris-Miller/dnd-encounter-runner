@@ -1,1986 +1,563 @@
 {
-  "version": "8",
+  "type": "diff",
+  "version": "10",
   "dialect": "postgres",
   "id": "b1e98dc6-d5d7-4ce2-b6be-b28757b9dd94",
   "prevIds": [
     "c60ccf39-e5e9-494f-b24b-7bb5cf1ed89f"
   ],
-  "ddl": [
+  "footprints": [
     {
-      "values": [
-        "oauth",
-        "uploaded"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "damage_types",
+        "created_at"
       ],
-      "name": "profile_avatar_source",
-      "entityType": "enums",
-      "schema": "public"
-    },
-    {
-      "values": [
-        "Artifact",
-        "Legendary",
-        "Rare",
-        "Uncommon",
-        "Very Rare"
+      "writes": [
+        "s|colprop|public.damage_types.created_at.notNull"
       ],
-      "name": "magic_item_variant_rarity",
-      "entityType": "enums",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "damage_types",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "spells",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "mastery",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "weapon_properties",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "weapon_to_weapon_properties",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "weapons",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "profiles",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "encounters",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "characters",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "monsters",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": true,
-      "name": "magic_items",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "damage_types"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "damage_types"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "damage_types"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "damage_types"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "casting_time",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "duration",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "is_concentration",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "is_material",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "is_ritual",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "is_somatic",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "is_verbal",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "level",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "material_description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "range",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "school",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "upcast_description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "mastery"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "mastery"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "mastery"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "mastery"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "range_long",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "range_short",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "versatile_damage_die",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "weapon_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "weapon_property_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "category",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "classification",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "mastery_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
-    },
-    {
-      "type": "profile_avatar_source",
-      "typeSchema": "public",
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'oauth'",
-      "generated": null,
-      "identity": null,
-      "name": "avatar_source",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "email",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
-    },
-    {
-      "type": "char(64)",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "gravatar_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "uploaded_avatar_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "user_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "false",
-      "generated": null,
-      "identity": null,
-      "name": "active",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "encounters"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "encounters"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "encounters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'Untitled Encounter'",
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "encounters"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "profile_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "encounters"
-    },
-    {
-      "type": "jsonb",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'{\"combatants\":{},\"events\":[],\"initiativeOrder\":[],\"reminders\":[],\"round\":1,\"turnIndex\":0}'",
-      "generated": null,
-      "identity": null,
-      "name": "state",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "encounters"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "encounters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "armor_class",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "characters"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "characters"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "characters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "1",
-      "generated": null,
-      "identity": null,
-      "name": "level",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "characters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "max_hit_points",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "characters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "characters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "notes",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "characters"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "profile_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "characters"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "characters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "ARRAY[]",
-      "generated": null,
-      "identity": null,
-      "name": "actions",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "alignment",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "armor_class",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "ARRAY[]",
-      "generated": null,
-      "identity": null,
-      "name": "bonus_actions",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "challenge_rating",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "charisma",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "charisma_save",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "constitution",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "constitution_save",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "creature_type",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "descriptive_tags",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "dexterity",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "dexterity_save",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "experience_points",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "experience_points_alt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "gear",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "hit_point_dice",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "hit_points",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "ARRAY[]",
-      "generated": null,
-      "identity": null,
-      "name": "immunities",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "initiative_modifier",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "initiative_score",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "intelligence",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "intelligence_save",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "languages",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "ARRAY[]",
-      "generated": null,
-      "identity": null,
-      "name": "legendary_actions",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "proficiency_bonus",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "ARRAY[]",
-      "generated": null,
-      "identity": null,
-      "name": "reactions",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "ARRAY[]",
-      "generated": null,
-      "identity": null,
-      "name": "resistances",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "ARRAY[]",
-      "generated": null,
-      "identity": null,
-      "name": "senses",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "size",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "ARRAY[]",
-      "generated": null,
-      "identity": null,
-      "name": "skills",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "speed",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "speed_burrow",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "speed_climb",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "speed_fly",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "speed_swim",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "strength",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "strength_save",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "ARRAY[]",
-      "generated": null,
-      "identity": null,
-      "name": "traits",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "vulnerabilities",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "wisdom",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "wisdom_save",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "monsters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "category_specifier_text",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "ddb_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description_text",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "is_consumable",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "is_cursed",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "magic_item_category",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "magic_item_rarity_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "requires_attunement",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "slug",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "type": "magic_item_variant_rarity",
-      "typeSchema": "public",
-      "notNull": false,
-      "dimensions": 1,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "variant_rarities",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "magic_items"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "weapon_id"
+      "reads": [
+        "n|tbl|public.damage_types",
+        "n|sch|public",
+        "n|col|public.damage_types.created_at"
       ],
-      "schemaTo": "public",
-      "tableTo": "weapons",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "weapon_to_weapon_properties_weapon_id_weapons_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
+      "sqlHash": "bad8ce38eefb4a5d"
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "weapon_property_id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "damage_types",
+        "updated_at"
       ],
-      "schemaTo": "public",
-      "tableTo": "weapon_properties",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|colprop|public.damage_types.updated_at.notNull"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "weapon_to_weapon_properties_L1T3dSQbrwct_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
+      "reads": [
+        "n|tbl|public.damage_types",
+        "n|sch|public",
+        "n|col|public.damage_types.updated_at"
+      ],
+      "sqlHash": "c7efc7e8c3b5fbf2"
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "mastery_id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "spells",
+        "created_at"
       ],
-      "schemaTo": "public",
-      "tableTo": "mastery",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|colprop|public.spells.created_at.notNull"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "weapons_mastery_id_mastery_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "weapons"
+      "reads": [
+        "n|tbl|public.spells",
+        "n|sch|public",
+        "n|col|public.spells.created_at"
+      ],
+      "sqlHash": "f724e732072a14dc"
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "user_id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "spells",
+        "updated_at"
       ],
-      "schemaTo": "auth",
-      "tableTo": "users",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|colprop|public.spells.updated_at.notNull"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "profiles_user_id_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "profiles"
+      "reads": [
+        "n|tbl|public.spells",
+        "n|sch|public",
+        "n|col|public.spells.updated_at"
+      ],
+      "sqlHash": "1d895ec8e507e75c"
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "profile_id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "mastery",
+        "created_at"
       ],
-      "schemaTo": "public",
-      "tableTo": "profiles",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|colprop|public.mastery.created_at.notNull"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "encounters_profile_id_profiles_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "encounters"
+      "reads": [
+        "n|tbl|public.mastery",
+        "n|sch|public",
+        "n|col|public.mastery.created_at"
+      ],
+      "sqlHash": "62af2ab9a8858055"
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "profile_id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "mastery",
+        "updated_at"
       ],
-      "schemaTo": "public",
-      "tableTo": "profiles",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|colprop|public.mastery.updated_at.notNull"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "characters_profile_id_profiles_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "characters"
+      "reads": [
+        "n|tbl|public.mastery",
+        "n|sch|public",
+        "n|col|public.mastery.updated_at"
+      ],
+      "sqlHash": "b2fa2fd84bb123b7"
     },
     {
-      "columns": [
-        "id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "weapon_properties",
+        "created_at"
       ],
-      "nameExplicit": false,
-      "name": "damage_types_pkey",
-      "schema": "public",
-      "table": "damage_types",
-      "entityType": "pks"
+      "writes": [
+        "s|colprop|public.weapon_properties.created_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.weapon_properties",
+        "n|sch|public",
+        "n|col|public.weapon_properties.created_at"
+      ],
+      "sqlHash": "38393694ab3ac6f6"
     },
     {
-      "columns": [
-        "id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "weapon_properties",
+        "updated_at"
       ],
-      "nameExplicit": false,
-      "name": "spells_pkey",
-      "schema": "public",
-      "table": "spells",
-      "entityType": "pks"
+      "writes": [
+        "s|colprop|public.weapon_properties.updated_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.weapon_properties",
+        "n|sch|public",
+        "n|col|public.weapon_properties.updated_at"
+      ],
+      "sqlHash": "10bbeb6366b2f696"
     },
     {
-      "columns": [
-        "id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "weapon_to_weapon_properties",
+        "created_at"
       ],
-      "nameExplicit": false,
-      "name": "mastery_pkey",
-      "schema": "public",
-      "table": "mastery",
-      "entityType": "pks"
+      "writes": [
+        "s|colprop|public.weapon_to_weapon_properties.created_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.weapon_to_weapon_properties",
+        "n|sch|public",
+        "n|col|public.weapon_to_weapon_properties.created_at"
+      ],
+      "sqlHash": "8ce17295bd5eabe9"
     },
     {
-      "columns": [
-        "id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "weapon_to_weapon_properties",
+        "updated_at"
       ],
-      "nameExplicit": false,
-      "name": "weapon_properties_pkey",
-      "schema": "public",
-      "table": "weapon_properties",
-      "entityType": "pks"
+      "writes": [
+        "s|colprop|public.weapon_to_weapon_properties.updated_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.weapon_to_weapon_properties",
+        "n|sch|public",
+        "n|col|public.weapon_to_weapon_properties.updated_at"
+      ],
+      "sqlHash": "dfcd79cc2c20c261"
     },
     {
-      "columns": [
-        "id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "weapons",
+        "created_at"
       ],
-      "nameExplicit": false,
-      "name": "weapons_pkey",
-      "schema": "public",
-      "table": "weapons",
-      "entityType": "pks"
+      "writes": [
+        "s|colprop|public.weapons.created_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.weapons",
+        "n|sch|public",
+        "n|col|public.weapons.created_at"
+      ],
+      "sqlHash": "5f10aa51dac71143"
     },
     {
-      "columns": [
-        "id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "weapons",
+        "updated_at"
       ],
-      "nameExplicit": false,
-      "name": "profiles_pkey",
-      "schema": "public",
-      "table": "profiles",
-      "entityType": "pks"
+      "writes": [
+        "s|colprop|public.weapons.updated_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.weapons",
+        "n|sch|public",
+        "n|col|public.weapons.updated_at"
+      ],
+      "sqlHash": "006ed291794ee5bf"
     },
     {
-      "columns": [
-        "id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "encounters",
+        "created_at"
       ],
-      "nameExplicit": false,
-      "name": "encounters_pkey",
-      "schema": "public",
-      "table": "encounters",
-      "entityType": "pks"
+      "writes": [
+        "s|colprop|public.encounters.created_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.encounters",
+        "n|sch|public",
+        "n|col|public.encounters.created_at"
+      ],
+      "sqlHash": "6bd2159be8f5fc78"
     },
     {
-      "columns": [
-        "id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "encounters",
+        "updated_at"
       ],
-      "nameExplicit": false,
-      "name": "characters_pkey",
-      "schema": "public",
-      "table": "characters",
-      "entityType": "pks"
+      "writes": [
+        "s|colprop|public.encounters.updated_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.encounters",
+        "n|sch|public",
+        "n|col|public.encounters.updated_at"
+      ],
+      "sqlHash": "5d648d31ecc951b6"
     },
     {
-      "columns": [
-        "id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "created_at"
       ],
-      "nameExplicit": false,
-      "name": "monsters_pkey",
-      "schema": "public",
-      "table": "monsters",
-      "entityType": "pks"
+      "writes": [
+        "s|colprop|public.profiles.created_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.created_at"
+      ],
+      "sqlHash": "20b8950f020adea0"
     },
     {
-      "columns": [
-        "id"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "updated_at"
       ],
-      "nameExplicit": false,
-      "name": "magic_items_pkey",
-      "schema": "public",
-      "table": "magic_items",
-      "entityType": "pks"
+      "writes": [
+        "s|colprop|public.profiles.updated_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.updated_at"
+      ],
+      "sqlHash": "77dedb7e9869da0e"
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "name"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "monsters",
+        "created_at"
       ],
-      "nullsNotDistinct": false,
-      "name": "weapons_name_key",
-      "schema": "public",
-      "table": "weapons",
-      "entityType": "uniques"
+      "writes": [
+        "s|colprop|public.monsters.created_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.monsters",
+        "n|sch|public",
+        "n|col|public.monsters.created_at"
+      ],
+      "sqlHash": "6f9f19359fb0f1d7"
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "email"
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "monsters",
+        "updated_at"
       ],
-      "nullsNotDistinct": false,
-      "name": "profiles_email_key",
-      "schema": "public",
-      "table": "profiles",
-      "entityType": "uniques"
+      "writes": [
+        "s|colprop|public.monsters.updated_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.monsters",
+        "n|sch|public",
+        "n|col|public.monsters.updated_at"
+      ],
+      "sqlHash": "8ef26850e519d99b"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "magic_items",
+        "created_at"
+      ],
+      "writes": [
+        "s|colprop|public.magic_items.created_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.magic_items",
+        "n|sch|public",
+        "n|col|public.magic_items.created_at"
+      ],
+      "sqlHash": "75cc8a8cf4725ff2"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "magic_items",
+        "updated_at"
+      ],
+      "writes": [
+        "s|colprop|public.magic_items.updated_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.magic_items",
+        "n|sch|public",
+        "n|col|public.magic_items.updated_at"
+      ],
+      "sqlHash": "4e63bacd3abb748c"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "characters",
+        "created_at"
+      ],
+      "writes": [
+        "s|colprop|public.characters.created_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.characters",
+        "n|sch|public",
+        "n|col|public.characters.created_at"
+      ],
+      "sqlHash": "f2f42454edc08bcf"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "characters",
+        "updated_at"
+      ],
+      "writes": [
+        "s|colprop|public.characters.updated_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.characters",
+        "n|sch|public",
+        "n|col|public.characters.updated_at"
+      ],
+      "sqlHash": "163511fa48d65900"
     }
   ],
-  "renames": []
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"damage_types\",\"created_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"damage_types\",\"updated_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"spells\",\"created_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"spells\",\"updated_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"mastery\",\"created_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"mastery\",\"updated_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"weapon_properties\",\"created_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"weapon_properties\",\"updated_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"weapon_to_weapon_properties\",\"created_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"weapon_to_weapon_properties\",\"updated_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"weapons\",\"created_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"weapons\",\"updated_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"encounters\",\"created_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"encounters\",\"updated_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"profiles\",\"created_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"profiles\",\"updated_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"monsters\",\"created_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"monsters\",\"updated_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"magic_items\",\"created_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"magic_items\",\"updated_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"characters\",\"created_at\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"characters\",\"updated_at\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
 }

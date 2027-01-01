@@ -1,60 +1,334 @@
 {
-  "version": "8",
+  "type": "base",
+  "version": "10",
   "dialect": "postgres",
   "id": "2af492ee-ca4b-4333-8c07-f3f7642ecd7c",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "damage_types"
+      ],
+      "writes": [
+        "s|tbl|public.damage_types",
+        "n|tbl|public.damage_types",
+        "e|tbl|public.damage_types",
+        "n|rel|public.damage_types",
+        "n|type|public.damage_types",
+        "n|rel|public.damage_types_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "spells"
+      ],
+      "writes": [
+        "s|tbl|public.spells",
+        "n|tbl|public.spells",
+        "e|tbl|public.spells",
+        "n|rel|public.spells",
+        "n|type|public.spells",
+        "n|rel|public.spells_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "mastery"
+      ],
+      "writes": [
+        "s|tbl|public.mastery",
+        "n|tbl|public.mastery",
+        "e|tbl|public.mastery",
+        "n|rel|public.mastery",
+        "n|type|public.mastery",
+        "n|rel|public.mastery_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "weapon_properties"
+      ],
+      "writes": [
+        "s|tbl|public.weapon_properties",
+        "n|tbl|public.weapon_properties",
+        "e|tbl|public.weapon_properties",
+        "n|rel|public.weapon_properties",
+        "n|type|public.weapon_properties",
+        "n|rel|public.weapon_properties_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "weapon_to_weapon_properties"
+      ],
+      "writes": [
+        "s|tbl|public.weapon_to_weapon_properties",
+        "n|tbl|public.weapon_to_weapon_properties",
+        "e|tbl|public.weapon_to_weapon_properties",
+        "n|rel|public.weapon_to_weapon_properties",
+        "n|type|public.weapon_to_weapon_properties"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "weapons"
+      ],
+      "writes": [
+        "s|tbl|public.weapons",
+        "n|tbl|public.weapons",
+        "e|tbl|public.weapons",
+        "n|rel|public.weapons",
+        "n|type|public.weapons",
+        "n|rel|public.weapons_pkey",
+        "n|rel|public.weapons_name_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "encounters"
+      ],
+      "writes": [
+        "s|tbl|public.encounters",
+        "n|tbl|public.encounters",
+        "e|tbl|public.encounters",
+        "n|rel|public.encounters",
+        "n|type|public.encounters",
+        "n|rel|public.encounters_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|tbl|public.profiles",
+        "n|tbl|public.profiles",
+        "e|tbl|public.profiles",
+        "n|rel|public.profiles",
+        "n|type|public.profiles",
+        "n|rel|public.profiles_pkey",
+        "n|rel|public.profiles_email_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "weapon_to_weapon_properties"
+      ],
+      "writes": [
+        "s|fk|public.weapon_to_weapon_properties.weapon_to_weapon_properties_weapon_id_weapons_id_fkey",
+        "n|fk|public.weapon_to_weapon_properties.weapon_to_weapon_properties_weapon_id_weapons_id_fkey",
+        "e|fk|public.weapon_to_weapon_properties.weapon_to_weapon_properties_weapon_id_weapons_id_fkey",
+        "n|con|public.weapon_to_weapon_properties.weapon_to_weapon_properties_weapon_id_weapons_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.weapon_to_weapon_properties",
+        "n|sch|public",
+        "n|tbl|public.weapons",
+        "n|sch|public",
+        "n|col|public.weapon_to_weapon_properties.weapon_id",
+        "n|col|public.weapons.id",
+        "e|uniqueness|public.weapons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "weapon_to_weapon_properties"
+      ],
+      "writes": [
+        "s|fk|public.weapon_to_weapon_properties.weapon_to_weapon_properties_L1T3dSQbrwct_fkey",
+        "n|fk|public.weapon_to_weapon_properties.weapon_to_weapon_properties_L1T3dSQbrwct_fkey",
+        "e|fk|public.weapon_to_weapon_properties.weapon_to_weapon_properties_L1T3dSQbrwct_fkey",
+        "n|con|public.weapon_to_weapon_properties.weapon_to_weapon_properties_L1T3dSQbrwct_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.weapon_to_weapon_properties",
+        "n|sch|public",
+        "n|tbl|public.weapon_properties",
+        "n|sch|public",
+        "n|col|public.weapon_to_weapon_properties.weapon_property_id",
+        "n|col|public.weapon_properties.id",
+        "e|uniqueness|public.weapon_properties.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "weapons"
+      ],
+      "writes": [
+        "s|fk|public.weapons.weapons_mastery_id_mastery_id_fkey",
+        "n|fk|public.weapons.weapons_mastery_id_mastery_id_fkey",
+        "e|fk|public.weapons.weapons_mastery_id_mastery_id_fkey",
+        "n|con|public.weapons.weapons_mastery_id_mastery_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.weapons",
+        "n|sch|public",
+        "n|tbl|public.mastery",
+        "n|sch|public",
+        "n|col|public.weapons.mastery_id",
+        "n|col|public.mastery.id",
+        "e|uniqueness|public.mastery.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "encounters"
+      ],
+      "writes": [
+        "s|fk|public.encounters.encounters_profile_id_profiles_id_fkey",
+        "n|fk|public.encounters.encounters_profile_id_profiles_id_fkey",
+        "e|fk|public.encounters.encounters_profile_id_profiles_id_fkey",
+        "n|con|public.encounters.encounters_profile_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.encounters",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.encounters.profile_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|fk|public.profiles.profiles_user_id_users_id_fkey",
+        "n|fk|public.profiles.profiles_user_id_users_id_fkey",
+        "e|fk|public.profiles.profiles_user_id_users_id_fkey",
+        "n|con|public.profiles.profiles_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|tbl|auth.users",
+        "n|sch|auth",
+        "n|col|public.profiles.user_id",
+        "n|col|auth.users.id",
+        "e|uniqueness|auth.users.id"
+      ]
+    }
+  ],
   "ddl": [
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "damage_types",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "spells",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "mastery",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "weapon_properties",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "weapon_to_weapon_properties",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "weapons",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
       "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
       "name": "encounters",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": true,
+      "schema": "public",
       "name": "profiles",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": true,
+      "entityType": "tables"
     },
     {
+      "schema": "public",
+      "table": "damage_types",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -62,12 +336,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "damage_types"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "damage_types",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -75,12 +349,12 @@
       "default": "gen_random_uuid()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "damage_types"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "damage_types",
+      "name": "name",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -88,12 +362,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "damage_types"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "damage_types",
+      "name": "updated_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -101,51 +375,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "damage_types"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "spells",
       "name": "casting_time",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -153,12 +388,51 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
       "name": "duration",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "spells",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -166,25 +440,12 @@
       "default": "gen_random_uuid()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
+      "entityType": "columns"
     },
     {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "spells",
       "name": "is_concentration",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -192,12 +453,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
       "name": "is_material",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -205,12 +466,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
       "name": "is_ritual",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -218,12 +479,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
       "name": "is_somatic",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -231,51 +492,51 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
       "name": "is_verbal",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "integer",
+      "type": "boolean",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
       "name": "level",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "text",
+      "type": "integer",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
       "name": "material_description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
       "type": "text",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
       "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -283,12 +544,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
       "name": "range",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -296,116 +557,64 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
       "name": "school",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
       "type": "text",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
       "name": "upcast_description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "spells"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "mastery"
-    },
-    {
       "type": "text",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "spells",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mastery",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mastery",
       "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "mastery"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "mastery"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "mastery"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -413,25 +622,77 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
+      "entityType": "columns"
     },
     {
-      "type": "integer",
+      "schema": "public",
+      "table": "mastery",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mastery",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "weapon_properties",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "weapon_properties",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "weapon_properties",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "weapon_properties",
       "name": "range_long",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
-    },
-    {
       "type": "integer",
       "typeSchema": null,
       "notNull": false,
@@ -439,12 +700,25 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "weapon_properties",
       "name": "range_short",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "weapon_properties",
+      "name": "updated_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -452,64 +726,51 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "weapon_properties",
       "name": "versatile_damage_die",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_properties"
-    },
-    {
-      "type": "timestamp with time zone",
+      "type": "text",
       "typeSchema": null,
       "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "weapon_to_weapon_properties",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "weapon_to_weapon_properties",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "weapon_to_weapon_properties",
       "name": "weapon_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -517,25 +778,25 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "weapon_to_weapon_properties",
       "name": "weapon_property_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
-    },
-    {
-      "type": "text",
+      "type": "uuid",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "weapons",
       "name": "category",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -543,12 +804,25 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "weapons",
       "name": "classification",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "weapons",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -556,12 +830,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "weapons",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -569,25 +843,25 @@
       "default": "gen_random_uuid()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "weapons",
       "name": "mastery_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "weapons",
+      "name": "name",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -595,25 +869,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "weapons",
       "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "weapons"
-    },
-    {
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -621,12 +882,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "encounters"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "encounters",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "encounters",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -634,51 +908,25 @@
       "default": "gen_random_uuid()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "encounters"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "encounters",
       "name": "profile_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "encounters"
-    },
-    {
-      "type": "timestamp with time zone",
+      "type": "uuid",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
-      "default": "now()",
+      "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "encounters",
       "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "encounters"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "avatar_url",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
-    },
-    {
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -686,12 +934,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "profiles",
+      "name": "avatar_url",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -699,12 +947,38 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "email",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "profiles",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "email",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -712,12 +986,12 @@
       "default": "gen_random_uuid()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "profiles",
+      "name": "name",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -725,12 +999,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "profiles",
+      "name": "updated_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -738,12 +1012,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "profiles",
+      "name": "user_id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -751,12 +1025,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "user_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "profiles"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "weapon_to_weapon_properties",
+      "name": "weapon_to_weapon_properties_weapon_id_weapons_id_fkey",
       "nameExplicit": false,
       "columns": [
         "weapon_id"
@@ -768,12 +1042,12 @@
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "weapon_to_weapon_properties_weapon_id_weapons_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "weapon_to_weapon_properties",
+      "name": "weapon_to_weapon_properties_L1T3dSQbrwct_fkey",
       "nameExplicit": false,
       "columns": [
         "weapon_property_id"
@@ -785,12 +1059,12 @@
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "weapon_to_weapon_properties_L1T3dSQbrwct_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "weapon_to_weapon_properties"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "weapons",
+      "name": "weapons_mastery_id_mastery_id_fkey",
       "nameExplicit": false,
       "columns": [
         "mastery_id"
@@ -802,12 +1076,12 @@
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
-      "name": "weapons_mastery_id_mastery_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "weapons"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "encounters",
+      "name": "encounters_profile_id_profiles_id_fkey",
       "nameExplicit": false,
       "columns": [
         "profile_id"
@@ -819,12 +1093,12 @@
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "encounters_profile_id_profiles_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "encounters"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_user_id_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "user_id"
@@ -836,103 +1110,99 @@
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "profiles_user_id_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "profiles"
+      "entityType": "fks"
     },
     {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "damage_types_pkey",
       "schema": "public",
       "table": "damage_types",
-      "entityType": "pks"
-    },
-    {
+      "name": "damage_types_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "spells_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "spells",
-      "entityType": "pks"
-    },
-    {
+      "name": "spells_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "mastery_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "mastery",
-      "entityType": "pks"
-    },
-    {
+      "name": "mastery_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "weapon_properties_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "weapon_properties",
-      "entityType": "pks"
-    },
-    {
+      "name": "weapon_properties_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "weapons_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "weapons",
-      "entityType": "pks"
-    },
-    {
+      "name": "weapons_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "encounters_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "encounters",
-      "entityType": "pks"
-    },
-    {
+      "name": "encounters_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "profiles_pkey",
-      "schema": "public",
-      "table": "profiles",
       "entityType": "pks"
     },
     {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "weapons",
+      "name": "weapons_name_key",
       "nameExplicit": false,
       "columns": [
         "name"
       ],
       "nullsNotDistinct": false,
-      "name": "weapons_name_key",
-      "schema": "public",
-      "table": "weapons",
       "entityType": "uniques"
     },
     {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_email_key",
       "nameExplicit": false,
       "columns": [
         "email"
       ],
       "nullsNotDistinct": false,
-      "name": "profiles_email_key",
-      "schema": "public",
-      "table": "profiles",
       "entityType": "uniques"
     }
-  ],
-  "renames": []
+  ]
 }
