@@ -96,7 +96,7 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
   const handleCharacterSelect = (characterId: string) => {
     const character = characters.find(candidate => candidate.id === characterId);
     if (character == null) {
-      throw new Error(`Selected character "${characterId}" is not in the roster`);
+      throw new Error(`Selected character "${characterId}" is not in the loaded Character list`);
     }
     setSelectedCharacterId(character.id);
     setName(character.name);
