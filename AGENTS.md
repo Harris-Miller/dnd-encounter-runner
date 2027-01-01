@@ -16,12 +16,13 @@
 - exclude file extensions when importing typescript files in `src/`; under `db/`, use explicit `.ts` extensions on relative imports so Node can execute those modules natively (see `tsconfig.node.json`)
 - take an immutable value approach to all code
 - throw descriptive errors instead of silently returning when encountering invalid state or missing data
-- define encounter domain types in `src/types/encounterState.ts` with Zod schemas; infer TS types via `z.infer` and parse persisted JSONB with the schemas
+- define encounter domain types in `src/types/encounterState.ts` as effect `Schema`s and decode persisted JSONB with `decodeEncounterState`. Build arrays with `MutableArray` so decoded state still fits Supabase's `Json` RPC params (see `docs/adr/0008-effect-for-schemas-and-matching.md`).
 - keep server/async state in TanStack Query: put Supabase access in `src/api/<resource>.ts`, export `queryOptions` / `mutationOptions`, consume via `useQuery` / `useMutation` in routes and components
 - apply encounter state changes through pure functions in `src/services/encounterReducer.ts` and the `useApplyTransform` hook (optimistic client reducer, then Supabase RPC, then authoritative server state)
-- use `ts-pattern` `match(...).exhaustive()` for discriminated unions (`Transform`, RPC dispatch, etc.)
+- match discriminated unions (`Transform`, RPC dispatch, Encounter Events) with effect `Match`: `Match.value(x).pipe(Match.discriminatorsExhaustive('<field>')({ … }))`. Narrow `unknown` UI values, such as select values and toggle groups, with `Schema.decodeUnknownSync`.
 - use overloads or a discriminated union for mutually exclusive options so TypeScript rejects invalid combinations at the call site.
-- use the `@ts-fns/stdlib` package over method chaining for javascript primitives, Objects, or Arrays
+- use native ES2023 methods for arrays, objects and strings, choosing the non-mutating ones (`toSorted`, `toReversed`, spread). Reach for an `effect` module (`Order`, `Record.remove`, `Array.chunksOf`, `Schema.is`) only where native has no clean equivalent.
+- import effect modules by name from the package root (`import { Match, Schema } from 'effect'`), aliasing `Array as Arr` and `String as Str` because effect's versions shadow the globals
 - use descriptive variable names like `nextCombatants`, `optimisticState`, `indexOfCombatant` to indicate transformed state
 - place encounter UI in `src/components/encounter/` and file routes under `src/routes/`
 - after `pnpm run db:migrate` (schema or RPC SQL), run `pnpm run db:gen-types`; when adding encounter transforms, update the reducer, `Transform` union, RPC migration, and `rpcParity.test.ts`
@@ -47,9 +48,9 @@
 
 - if you are doing supabase work and want to use their MCP server, don't use the cursor plugin `supabase`, use the locally defined `supabase-local` instead
 
-### Zod
+### Effect Schema
 
-- Use PascalCase for variable names from `z.` constructor functions. Don't put "Schema" at the end name the type from `z.infer<>` the exact same! This way the concrete instance _and_ it's type can be represented by the same name. This overloading is a good practice in Typescript
+- Name each schema in PascalCase with no `Schema` suffix, and give its type the exact same name: `export const Combatant = Schema.Struct({ … })` with `export type Combatant = typeof Combatant.Type`. The value and its type then share one name.
 
 ## Agent skills
 
