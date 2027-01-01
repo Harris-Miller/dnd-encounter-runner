@@ -6,7 +6,6 @@ import type { FC, MouseEvent } from 'react';
 
 import { queryUserProfile } from '../api/userProfile';
 import { resolveProfileAvatarUrl } from '../api/utils/resolveProfileAvatarUrl';
-
 import { ProfileEditDialog } from './ProfileEditDialog';
 
 export const UserAvatar: FC = () => {

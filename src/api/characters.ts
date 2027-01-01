@@ -3,7 +3,6 @@ import * as Arr from '@ts-fns/stdlib/array';
 
 import { supabase } from '../services/supabase';
 import type { Database } from '../types/database.gen';
-
 import { getCachedUserProfile } from './userProfile';
 
 export type CharacterRow = Database['public']['Tables']['characters']['Row'];

@@ -1,6 +1,6 @@
-import * as Arr from '@ts-fns/stdlib/array';
-
 import { readFileSync } from 'node:fs';
+
+import * as Arr from '@ts-fns/stdlib/array';
 
 export const readJsonArray = <T>(path: string, label: string): T[] => {
   const raw = readFileSync(path, 'utf8');

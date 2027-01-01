@@ -5,7 +5,6 @@ import * as Func from '@ts-fns/stdlib/function';
 import type { FC } from 'react';
 
 import type { Combatant, EncounterState } from '../../types/encounterState';
-
 import { CombatantCard } from './CombatantCard';
 
 export interface InitiativeTrackerProps {

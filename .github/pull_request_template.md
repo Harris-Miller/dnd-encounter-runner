@@ -14,7 +14,7 @@
 
 - [ ]
 - [ ] `pnpm run typecheck`
-- [ ] `pnpm run lint`
+- [ ] `pnpm run lint:check`
 - [ ] `pnpm test`
 
 ## Screenshots / recordings

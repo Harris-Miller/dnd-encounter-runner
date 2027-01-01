@@ -3,7 +3,6 @@ import { useNavigate } from '@tanstack/react-router';
 import type { FC } from 'react';
 
 import type { EncounterListItem } from '../../../api/encounters';
-
 import { EncounterCards } from './EncounterCards';
 
 export interface EncounterListReadOnlyProps {

@@ -5,7 +5,6 @@ import type { FC } from 'react';
 
 import { LANDING_REVIEWERS } from '../../data/landingReviews';
 import { pickLandingReviews } from '../../utils/pickLandingReviews';
-
 import { ReviewCard } from './ReviewCard';
 
 export const ReviewsSection: FC = () => {

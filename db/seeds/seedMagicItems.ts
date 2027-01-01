@@ -3,7 +3,6 @@ import * as Func from '@ts-fns/stdlib/function';
 import type { InferInsertModel } from 'drizzle-orm';
 
 import { magicItems } from '../schema/magicItems.ts';
-
 import type { createSeedClient } from './connection.ts';
 import { drizzleSeedForMagicItems } from './drizzleSeedNumbers.ts';
 import { readJsonArray } from './json.ts';

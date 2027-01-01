@@ -34,7 +34,10 @@ jobs:
         run: pnpm run typecheck
 
       - name: Lint
-        run: pnpm run lint
+        run: pnpm run lint:check
+
+      - name: Check formatting
+        run: pnpm run fmt:check
 
       - name: Test with coverage
         run: pnpm run test:ci

@@ -31,6 +31,7 @@ const preventNavigation = (event: MouseEvent) => {
 };
 
 export const MarketingFooter: FC = () => {
+  // oxlint-disable-next-line react/purity -- The footer displays the current calendar year.
   const currentYear = new Date().getFullYear();
 
   return (

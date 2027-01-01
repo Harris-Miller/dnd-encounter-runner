@@ -1,7 +1,6 @@
 import * as Arr from '@ts-fns/stdlib/array';
 
 import { spells } from '../schema/spells.ts';
-
 import type { createSeedClient } from './connection.ts';
 import { drizzleSeedForSpells } from './drizzleSeedNumbers.ts';
 import { readJsonArray } from './json.ts';

@@ -1,11 +1,12 @@
 # AGENTS.md
 
 ## Rules
+
 - use `pnpm`, not `npm` for relevant CLI commands
 - place test files in `__tests__` folders
-- respect all rules defined in `eslint.config.js` when generating code, making sure never to generate any code that would break a rule. There should not be any eslint errors or warnings in any code you generate
+- respect all rules defined in `oxlint.config.ts` when generating code. There should not be any lint errors or warnings in any code you generate
 - all new code generated should pass typescript type checking
-- before considering any code change complete, ensure it would pass `pnpm run typecheck` and `pnpm run lint` with zero errors and zero warnings. Fix any type or lint issues before finishing.
+- before considering any code change complete, ensure it would pass `pnpm run typecheck` and `pnpm run lint:check` with zero errors and zero warnings. Fix any type or lint issues before finishing.
 - type all react function components with `FC`
 - use React's `PropsWithChildren` utility type for components that accept child components
 - exclude file extensions when importing typescript files in `src/`; under `db/`, use explicit `.ts` extensions on relative imports so Node can execute those modules natively (see `tsconfig.node.json`)
@@ -30,12 +31,15 @@
 - NEVER manually edit `src/routeTree.gen.ts`. run `pnpm run routes:gen` after updates in `src/routes/`
 
 ### Git
+
 - Whenever a `git commit` or `git rebase` is performed, ALWAYS include `--author="harris-ai-agent <harrismillerconsulting+ai_agent@gmail.com>`
 
 ### MCP
+
 - if you are doing supabase work and want to use their MCP server, don't use the cursor plugin `supabase`, use the locally defined `supabase-local` instead
 
 ### Zod
+
 - Use PascalCase for variable names from `z.` constructor functions. Don't put "Schema" at the end name the type from `z.infer<>` the exact same! This way the concrete instance _and_ it's type can be represented by the same name. This overloading is a good practice in Typescript
 
 ## Agent skills

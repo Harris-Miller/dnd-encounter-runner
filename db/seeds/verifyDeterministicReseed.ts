@@ -1,12 +1,12 @@
+import { readFileSync } from 'node:fs';
+import process from 'node:process';
+
 import * as Arr from '@ts-fns/stdlib/array';
 import * as Func from '@ts-fns/stdlib/function';
 import * as Obj from '@ts-fns/stdlib/object';
 import * as Str from '@ts-fns/stdlib/string';
 import { config } from 'dotenv';
 import postgres from 'postgres';
-
-import { readFileSync } from 'node:fs';
-import process from 'node:process';
 
 config({ path: '.env.development', quiet: true });
 

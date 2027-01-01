@@ -1,6 +1,6 @@
-import * as Arr from '@ts-fns/stdlib/array';
-
 import process from 'node:process';
+
+import * as Arr from '@ts-fns/stdlib/array';
 
 import { createSeedClient } from './connection.ts';
 import { discoverDataJsonFilenames } from './paths.ts';

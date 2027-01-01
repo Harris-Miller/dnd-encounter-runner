@@ -20,7 +20,6 @@ import type { FC } from 'react';
 
 import { mutateCreateEncounter, mutateDeleteEncounter } from '../../../api/encounters';
 import type { EncounterListItem } from '../../../api/encounters';
-
 import { EncounterCards } from './EncounterCards';
 
 export interface EncounterListSectionProps {

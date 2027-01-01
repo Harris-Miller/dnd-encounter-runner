@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { EncounterEvent } from '../../types/encounterState';
 import { generateReminders } from '../reminderEngine';
-
 import { buildCombatant, buildEffect, buildFactories, buildState, resetCounter } from './fixtures';
 
 describe('reminderEngine.generateReminders', () => {

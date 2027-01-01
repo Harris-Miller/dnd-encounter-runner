@@ -3,7 +3,6 @@ import * as Arr from '@ts-fns/stdlib/array';
 
 import { supabase } from '../services/supabase';
 import type { Database } from '../types/database.gen';
-
 import type { Character } from './characters';
 import { queryCharactersList, rowToCharacter } from './characters';
 

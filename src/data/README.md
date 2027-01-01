@@ -5,6 +5,7 @@ This directory is for storing local JSON files if you want to use static data in
 ## Structure
 
 You can organize data files here by type:
+
 - `spells/` - Spell data
 - `classes/` - Class data
 - `races/` - Race data
@@ -22,6 +23,7 @@ If you want to use local JSON files instead of the API, you can:
    - Or create your own from D&D Beyond
 
 2. Import them directly in your components:
+
 ```typescript
 import spellsData from './data/spells/spells.json';
 ```

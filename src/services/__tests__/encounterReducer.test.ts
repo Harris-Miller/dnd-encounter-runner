@@ -17,7 +17,6 @@ import {
   setInitiative,
   tickEffects,
 } from '../encounterReducer';
-
 import { buildCombatant, buildEffect, buildFactories, buildState, resetCounter } from './fixtures';
 
 describe('encounterReducer', () => {

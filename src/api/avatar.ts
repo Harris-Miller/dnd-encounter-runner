@@ -1,7 +1,6 @@
 import * as Arr from '@ts-fns/stdlib/array';
 
 import { supabase } from '../services/supabase';
-
 import { getCachedUserProfile } from './userProfile';
 import { buildAvatarObjectPath } from './utils/resolveProfileAvatarUrl';
 

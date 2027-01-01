@@ -1,29 +1,32 @@
 {
   "name": "dnd-encounter-runner",
-  "private": true,
   "version": "0.1.0",
-  "type": "module",
+  "private": true,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/harrisjoseph/dnd-encounter-runner.git"
   },
+  "type": "module",
   "scripts": {
+    "build": "tsc -b && vite build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "node db/seeds/run.ts",
     "db:gen-types": "supabase gen types --lang typescript > src/types/database.gen.ts",
+    "dev": "vite",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "local-ci": "pnpm run typecheck && pnpm run lint:check && pnpm run fmt:check && pnpm run test:ci",
+    "lint": "oxlint --fix",
+    "lint:check": "oxlint",
     "parse:magic-items": "node scripts/parseMagicItems.ts",
+    "preview": "vite preview",
     "routes:gen": "tsr generate",
     "routes:watch": "tsr watch",
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "lint": "eslint . --max-warnings=0",
     "test": "vitest",
     "test:ci": "vitest run --coverage",
-    "typecheck": "tsc -b",
-    "local-ci": "pnpm run typecheck && pnpm run lint && pnpm run test"
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -45,7 +48,6 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@tanstack/eslint-plugin-router": "^1.162.0",
     "@tanstack/router-cli": "^1.167.17",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -60,9 +62,12 @@
     "drizzle-kit": "1.0.0-rc.6",
     "drizzle-orm": "1.0.0-rc.6",
     "drizzle-seed": "1.0.0-rc.5",
-    "eslint": "^9.39.4",
-    "eslint-config-harris": "6.0.0-beta.3",
+    "jsdom": "^31.3.0",
     "node-html-parser": "^7.1.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.100.0",
+    "oxlint-config-harris": "^0.2.1",
+    "oxlint-tsgolint": "^7.1.2000",
     "postgres": "^3.4.9",
     "supabase": "3.8.0",
     "typescript": "^6.0.3",

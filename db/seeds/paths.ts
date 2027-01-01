@@ -1,10 +1,10 @@
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Func from '@ts-fns/stdlib/function';
-import * as Str from '@ts-fns/stdlib/string';
-
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
+
+import * as Arr from '@ts-fns/stdlib/array';
+import * as Func from '@ts-fns/stdlib/function';
+import * as Str from '@ts-fns/stdlib/string';
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 

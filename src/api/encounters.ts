@@ -10,7 +10,6 @@ import type { Transform } from '../services/encounterReducer';
 import { supabase } from '../services/supabase';
 import type { Database } from '../types/database.gen';
 import { EncounterState } from '../types/encounterState';
-
 import { getCachedUserProfile } from './userProfile';
 
 type EncounterRow = Database['public']['Tables']['encounters']['Row'];

@@ -1,9 +1,9 @@
+import process from 'node:process';
+
 import { config } from 'dotenv';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-
-import process from 'node:process';
 
 config({ path: '.env.development' });
 
