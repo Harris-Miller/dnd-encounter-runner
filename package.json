@@ -17,7 +17,7 @@
     "dev": "vite",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "local-ci": "run-s typecheck lint:check fmt:check test:ci",
+    "local-ci": "run-s typecheck lint:check fmt:check test",
     "lint": "oxlint --fix",
     "lint:check": "oxlint",
     "parse:magic-items": "node scripts/parseMagicItems.ts",
@@ -49,7 +49,7 @@
   },
   "devDependencies": {
     "@tanstack/router-cli": "^1.168.4",
-    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
@@ -57,7 +57,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^6.4.0",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "dotenv": "^18.0.10",
     "drizzle-kit": "1.0.0-rc.6",
     "drizzle-orm": "1.0.0-rc.6",
@@ -72,7 +72,7 @@
     "supabase": "3.8.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "devEngines": {
     "packageManager": {
