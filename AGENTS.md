@@ -16,12 +16,12 @@
 - exclude file extensions when importing typescript files in `src/`; under `db/`, use explicit `.ts` extensions on relative imports so Node can execute those modules natively (see `tsconfig.node.json`)
 - take an immutable value approach to all code
 - throw descriptive errors instead of silently returning when encountering invalid state or missing data
-- define encounter domain types in `src/types/encounterState.ts` as effect `Schema`s and decode persisted JSONB with `decodeEncounterState`. Build arrays with `MutableArray` so decoded state still fits Supabase's `Json` RPC params (see `docs/adr/0008-effect-for-schemas-and-matching.md`).
+- define encounter domain types in `src/types/encounterState.ts` as effect `Schema`s and decode persisted JSONB with `decodeEncounterState`. Build arrays with `MutableArray` so decoded state still fits Supabase's `Json` RPC params, until the RPC boundary encodes through the schemas (see `docs/adr/0008-effect-for-schemas-and-matching.md`).
 - keep server/async state in TanStack Query: put Supabase access in `src/api/<resource>.ts`, export `queryOptions` / `mutationOptions`, consume via `useQuery` / `useMutation` in routes and components
 - apply encounter state changes through pure functions in `src/services/encounterReducer.ts` and the `useApplyTransform` hook (optimistic client reducer, then Supabase RPC, then authoritative server state)
 - match discriminated unions (`Transform`, RPC dispatch, Encounter Events) with effect `Match`: `Match.value(x).pipe(Match.discriminatorsExhaustive('<field>')({ … }))`. Narrow `unknown` UI values, such as select values and toggle groups, with `Schema.decodeUnknownSync`.
 - use overloads or a discriminated union for mutually exclusive options so TypeScript rejects invalid combinations at the call site.
-- use native ES2023 methods for arrays, objects and strings, choosing the non-mutating ones (`toSorted`, `toReversed`, spread). Reach for an `effect` module (`Order`, `Record.remove`, `Array.chunksOf`, `Schema.is`) only where native has no clean equivalent.
+- use native ES2023 methods for arrays, objects and strings, choosing the non-mutating ones (`toSorted`, `toReversed`, spread). Reach for an `effect` module (`Order`, `Record.remove`, `Array.chunksOf`, `Random.shuffle`, `Schema.is`) only where native has no clean equivalent.
 - import effect modules by name from the package root (`import { Match, Schema } from 'effect'`), aliasing `Array as Arr` and `String as Str` because effect's versions shadow the globals
 - use descriptive variable names like `nextCombatants`, `optimisticState`, `indexOfCombatant` to indicate transformed state
 - place encounter UI in `src/components/encounter/` and file routes under `src/routes/`
