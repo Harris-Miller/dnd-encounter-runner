@@ -1,4 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
 import { Schema } from 'effect';
 import { HeartIcon, HeartPulseIcon, MinusIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useId, useState } from 'react';
@@ -223,7 +222,7 @@ export const CombatantDetailDrawer: FC<CombatantDetailDrawerProps> = ({
                   <p className="text-sm text-muted-foreground">No active effects.</p>
                 ) : (
                   <div className="flex flex-col gap-2">
-                    {Arr.map(combatant.effects, effect => (
+                    {combatant.effects.map(effect => (
                       <div className="flex items-center gap-2 rounded-lg border p-2" key={effect.id}>
                         <div className="flex grow flex-col">
                           <span className="text-sm">{effect.name}</span>
@@ -253,17 +252,17 @@ export const CombatantDetailDrawer: FC<CombatantDetailDrawerProps> = ({
               <section className="flex flex-col gap-2">
                 <h3 className="text-sm font-medium">Damage modifiers</h3>
                 <div className="flex flex-wrap gap-1">
-                  {Arr.map(combatant.damageImmunities, immunity => (
+                  {combatant.damageImmunities.map(immunity => (
                     <Badge key={`immune-${immunity}`} variant="success">
                       Immune: {immunity}
                     </Badge>
                   ))}
-                  {Arr.map(combatant.damageResistances, resistance => (
+                  {combatant.damageResistances.map(resistance => (
                     <Badge key={`resist-${resistance}`} variant="info">
                       Resist: {resistance}
                     </Badge>
                   ))}
-                  {Arr.map(combatant.damageVulnerabilities, vulnerability => (
+                  {combatant.damageVulnerabilities.map(vulnerability => (
                     <Badge key={`vuln-${vulnerability}`} variant="warning">
                       Vulnerable: {vulnerability}
                     </Badge>

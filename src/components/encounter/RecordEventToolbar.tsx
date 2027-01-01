@@ -1,5 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Obj from '@ts-fns/stdlib/object';
 import { useId, useMemo, useState } from 'react';
 import type { FC } from 'react';
 
@@ -98,7 +96,7 @@ const buildSpellEvent = (form: SpellForm, factories: { id: string; ts: string })
   type: 'ON_SPELL_CAST',
 });
 
-const DAMAGE_TYPE_OPTIONS: SelectOption[] = Arr.map(DAMAGE_TYPES, damageType => ({
+const DAMAGE_TYPE_OPTIONS: SelectOption[] = DAMAGE_TYPES.map(damageType => ({
   label: damageType,
   value: damageType,
 }));
@@ -111,9 +109,9 @@ export interface RecordEventToolbarProps {
 
 export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound, onRecordEvent, state }) => {
   const fieldId = useId();
-  const combatants = useMemo<Combatant[]>(() => Obj.values(state.combatants), [state.combatants]);
+  const combatants = useMemo<Combatant[]>(() => Object.values(state.combatants), [state.combatants]);
   const combatantOptions = useMemo<SelectOption[]>(
-    () => Arr.map(combatants, combatant => ({ label: combatant.name, value: combatant.id })),
+    () => combatants.map(combatant => ({ label: combatant.name, value: combatant.id })),
     [combatants],
   );
   const [openDialog, setOpenDialog] = useState<DialogKind>(null);
@@ -172,7 +170,7 @@ export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound
       </CardHeader>
       <CardContent>
         <div className="flex flex-wrap gap-2">
-          {Arr.map(ATTACK_EVENT_TYPES, eventType => {
+          {ATTACK_EVENT_TYPES.map(eventType => {
             const kind = eventType.replace('ON_', '') as AttackForm['kind'];
             const label = formatKindLabel(kind);
             return (
@@ -356,18 +354,15 @@ export const RecordEventToolbar: FC<RecordEventToolbarProps> = ({ onAdvanceRound
                 <SelectTrigger className="w-full" id={`${fieldId}-spell-targets`}>
                   <SelectValue>
                     {(targetIds: string[]) =>
-                      Arr.isEmpty(targetIds)
+                      targetIds.length === 0
                         ? 'Select targets'
-                        : Arr.join(
-                            Arr.map(targetIds, targetId => state.combatants[targetId]?.name ?? targetId),
-                            ', ',
-                          )
+                        : targetIds.map(targetId => state.combatants[targetId]?.name ?? targetId).join(', ')
                     }
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    {Arr.map(combatantOptions, option => (
+                    {combatantOptions.map(option => (
                       <SelectItem key={option.value} value={option.value}>
                         {option.label}
                       </SelectItem>

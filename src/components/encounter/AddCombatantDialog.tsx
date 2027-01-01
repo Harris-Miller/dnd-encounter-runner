@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import * as Arr from '@ts-fns/stdlib/array';
 import { Schema } from 'effect';
 import { useId, useMemo, useState } from 'react';
 import type { FC } from 'react';
@@ -95,9 +94,10 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
   };
 
   const handleCharacterSelect = (characterId: string) => {
-    const found = Arr.find(characters, candidate => candidate.id === characterId);
-    if (found instanceof Error) return;
-    const character = found;
+    const character = characters.find(candidate => candidate.id === characterId);
+    if (character == null) {
+      throw new Error(`Selected character "${characterId}" is not in the roster`);
+    }
     setSelectedCharacterId(character.id);
     setName(character.name);
     setArmorClass(String(character.armorClass));
@@ -187,7 +187,7 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
     setCombatantType('character');
   };
 
-  const characterItems = Arr.map(characters, character => ({
+  const characterItems = characters.map(character => ({
     label: `${character.name} · AC ${String(character.armorClass)} · ${String(character.maxHitPoints)} HP`,
     value: character.id,
   }));
@@ -232,7 +232,7 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    {Arr.map(characterItems, item => (
+                    {characterItems.map(item => (
                       <SelectItem key={item.value} value={item.value}>
                         {item.label}
                       </SelectItem>
@@ -335,7 +335,7 @@ export const AddCombatantDialog: FC<AddCombatantDialogProps> = ({
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  {Arr.map(COMBATANT_TYPE_ITEMS, item => (
+                  {COMBATANT_TYPE_ITEMS.map(item => (
                     <SelectItem key={item.value} value={item.value}>
                       {item.label}
                     </SelectItem>

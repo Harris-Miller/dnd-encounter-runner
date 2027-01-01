@@ -1,4 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
 import { Trash2Icon } from 'lucide-react';
 import type { FC } from 'react';
 
@@ -24,7 +23,7 @@ interface EncounterCardsProps {
 
 export const EncounterCards: FC<EncounterCardsProps> = ({ encounters, onDeleteRequest, onSelectEncounter }) => (
   <div className="flex flex-col gap-4">
-    {Arr.map(encounters, encounter => (
+    {encounters.map(encounter => (
       <Card className="flex-row items-center gap-2 py-0 pr-2" key={encounter.id}>
         <button
           className="flex min-w-0 grow flex-col items-start gap-1 p-4 text-left hover:bg-muted/50"

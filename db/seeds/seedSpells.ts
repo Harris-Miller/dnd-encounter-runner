@@ -1,4 +1,4 @@
-import * as Arr from '@ts-fns/stdlib/array';
+import { Array as Arr } from 'effect';
 
 import { spells } from '../schema/spells.ts';
 import type { createSeedClient } from './connection.ts';
@@ -15,7 +15,7 @@ export const seedSpells = async (params: {
   const { client, replaceExisting } = params;
   const path = resolveDataJsonPath('spells.json');
   const parsed = readJsonArray<unknown>(path, 'spells.json');
-  const rows = Arr.map(parsed, spellInsertFromJsonRecord);
+  const rows = parsed.map(spellInsertFromJsonRecord);
 
   if (replaceExisting) {
     await resetAndDeterministicSeedPgTable({
@@ -27,7 +27,7 @@ export const seedSpells = async (params: {
       table: spells,
     });
   } else {
-    const batches = Arr.chunk(rows, 200);
+    const batches = Arr.chunksOf(rows, 200);
     for (const batch of batches) {
       await client.db.insert(spells).values(batch);
     }

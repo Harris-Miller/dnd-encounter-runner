@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import * as Arr from '@ts-fns/stdlib/array';
 import type { FC } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -48,7 +47,7 @@ export const PublicHeader: FC = () => {
         </RouterLink>
 
         <nav className="hidden gap-4 md:flex">
-          {Arr.map(PUBLIC_NAV_LINKS, link => (
+          {PUBLIC_NAV_LINKS.map(link => (
             <RouterLink
               activeOptions={{ includeSearch: false }}
               className="text-foreground data-[status=active]:font-bold data-[status=active]:underline"

@@ -1,6 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi, notFound } from '@tanstack/react-router';
-import * as Arr from '@ts-fns/stdlib/array';
 import { PlusIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { FC } from 'react';
@@ -114,7 +113,7 @@ const InvitePage: FC = () => {
         </Alert>
       ) : (
         <div className="flex flex-col gap-4">
-          {Arr.map(characters, character =>
+          {characters.map(character =>
             character.campaignName != null ? (
               <Card className="gap-1 px-4 opacity-70" key={character.id}>
                 <div className="flex flex-wrap items-center gap-2">

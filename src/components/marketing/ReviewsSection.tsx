@@ -1,4 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
 import { useMemo } from 'react';
 import type { FC } from 'react';
 
@@ -16,7 +15,7 @@ export const ReviewsSection: FC = () => {
           Dungeon Masters love Encounter Runner!
         </h3>
         <div className="grid gap-4 md:grid-cols-2">
-          {Arr.map(displayedReviews, review => (
+          {displayedReviews.map(review => (
             <ReviewCard key={review.id} review={review} />
           ))}
         </div>

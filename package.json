@@ -39,7 +39,6 @@
     "@tanstack/react-router": "^1.172.1",
     "@tanstack/react-router-devtools": "^1.167.7",
     "@tanstack/router-plugin": "^1.170.3",
-    "@ts-fns/stdlib": "^0.3.0",
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
     "effect": "^4.2.3",

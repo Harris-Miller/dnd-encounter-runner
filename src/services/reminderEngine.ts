@@ -1,6 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Obj from '@ts-fns/stdlib/object';
-import * as Str from '@ts-fns/stdlib/string';
 import { Match } from 'effect';
 
 import type {
@@ -36,60 +33,27 @@ const createReminder = (
   ts: factories.now,
 });
 
-const hasCritDamageImmunity = (combatant: Combatant): ActiveEffect | undefined => {
-  const result = Arr.find(combatant.effects, effect =>
-    Arr.some(effect.provides, descriptor => descriptor.kind === 'crit_damage_immunity'),
-  );
-
-  if (result instanceof Error) {
-    return undefined;
-  }
-
-  return result;
-};
+const hasCritDamageImmunity = (combatant: Combatant): ActiveEffect | undefined =>
+  combatant.effects.find(effect => effect.provides.some(descriptor => descriptor.kind === 'crit_damage_immunity'));
 
 const findDamageModifierEffect = (
   combatant: Combatant,
   damageType: string,
   kind: 'damage_immunity' | 'damage_resistance' | 'damage_vulnerability',
-): ActiveEffect | undefined => {
-  const result = Arr.find(combatant.effects, effect =>
-    Arr.some(
-      effect.provides,
-      descriptor => descriptor.kind === kind && Str.toLowerCase(descriptor.damageType) === Str.toLowerCase(damageType),
+): ActiveEffect | undefined =>
+  combatant.effects.find(effect =>
+    effect.provides.some(
+      descriptor => descriptor.kind === kind && descriptor.damageType.toLowerCase() === damageType.toLowerCase(),
     ),
   );
 
-  if (result instanceof Error) {
-    return undefined;
-  }
-
-  return result;
-};
-
-const findConcentrationEffect = (combatant: Combatant): ActiveEffect | undefined => {
-  const result = Arr.find(combatant.effects, effect =>
-    Arr.some(effect.provides, descriptor => descriptor.kind === 'concentration'),
-  );
-
-  if (result instanceof Error) {
-    return undefined;
-  }
-
-  return result;
-};
+const findConcentrationEffect = (combatant: Combatant): ActiveEffect | undefined =>
+  combatant.effects.find(effect => effect.provides.some(descriptor => descriptor.kind === 'concentration'));
 
 const getConcentrationDescriptor = (
   effect: ActiveEffect,
-): Extract<EffectDescriptor, { kind: 'concentration' }> | undefined => {
-  const result = Arr.find(effect.provides, descriptor => descriptor.kind === 'concentration');
-
-  if (result instanceof Error) {
-    return undefined;
-  }
-
-  return result;
-};
+): Extract<EffectDescriptor, { kind: 'concentration' }> | undefined =>
+  effect.provides.find(descriptor => descriptor.kind === 'concentration');
 
 const critImmunityReminders = (
   state: EncounterState,
@@ -230,7 +194,7 @@ const eventInvolvesCombatant = (event: EncounterEvent, combatantId: string): boo
         payload.attackerCombatantId === combatantId || payload.targetCombatantId === combatantId,
       ON_REACTION_USED: ({ payload }) => payload.combatantId === combatantId,
       ON_SPELL_CAST: ({ payload }) =>
-        payload.casterCombatantId === combatantId || Arr.includes(payload.targetCombatantIds, combatantId),
+        payload.casterCombatantId === combatantId || payload.targetCombatantIds.includes(combatantId),
       START_OF_ROUND: () => true,
       START_OF_TURN: ({ combatantId: id }) => id === combatantId,
     }),
@@ -241,18 +205,18 @@ const reactionPromptReminders = (
   event: EncounterEvent,
   factories: ReminderFactories,
 ): Reminder[] =>
-  Arr.flatMap(Obj.values(state.combatants), combatant => {
+  Object.values(state.combatants).flatMap(combatant => {
     if (combatant.actionEconomy.reactionUsed) {
       return [];
     }
 
-    return Arr.flatMap(combatant.effects, effect =>
-      Arr.flatMap(effect.provides, descriptor => {
+    return combatant.effects.flatMap(effect =>
+      effect.provides.flatMap(descriptor => {
         if (descriptor.kind !== 'reaction_available') {
           return [];
         }
 
-        if (!Arr.includes(descriptor.triggerEvents, event.type)) {
+        if (!descriptor.triggerEvents.includes(event.type)) {
           return [];
         }
 
@@ -285,8 +249,8 @@ const conditionTickReminders = (
     return [];
   }
 
-  return Arr.flatMap(owner.effects, effect => {
-    if (!Arr.includes(effect.notifyOn, event.type)) {
+  return owner.effects.flatMap(effect => {
+    if (!effect.notifyOn.includes(event.type)) {
       return [];
     }
 

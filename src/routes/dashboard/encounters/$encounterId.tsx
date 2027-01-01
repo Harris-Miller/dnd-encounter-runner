@@ -1,7 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi } from '@tanstack/react-router';
-import * as Obj from '@ts-fns/stdlib/object';
-import * as Set from '@ts-fns/stdlib/set';
 import { PencilIcon, PlusIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { FC } from 'react';
@@ -178,7 +176,7 @@ const EncounterPage: FC = () => {
 
       <AddCombatantDialog
         buildId={() => crypto.randomUUID()}
-        existingCombatantIds={Set.from(Obj.keys(data.state.combatants))}
+        existingCombatantIds={new Set(Object.keys(data.state.combatants))}
         onClose={() => {
           setAddCombatantOpen(false);
         }}
