@@ -23,7 +23,6 @@
     "parse:magic-items": "node scripts/parseMagicItems.ts",
     "preview": "vite preview",
     "routes:gen": "tsr generate",
-    "routes:watch": "tsr watch",
     "test": "vitest",
     "test:ci": "vitest run --coverage",
     "typecheck": "tsc -b"
