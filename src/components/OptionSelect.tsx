@@ -1,4 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
 import type { FC } from 'react';
 
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -32,7 +31,7 @@ export const OptionSelect: FC<OptionSelectProps> = ({ id, onValueChange, options
     </SelectTrigger>
     <SelectContent>
       <SelectGroup>
-        {Arr.map(options, option => (
+        {options.map(option => (
           <SelectItem key={option.value} value={option.value}>
             {option.label}
           </SelectItem>

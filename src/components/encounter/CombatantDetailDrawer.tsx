@@ -1,8 +1,7 @@
-import * as Arr from '@ts-fns/stdlib/array';
+import { Schema } from 'effect';
 import { HeartIcon, HeartPulseIcon, MinusIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { FC } from 'react';
-import { match } from 'ts-pattern';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,6 +15,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 
 import type { Combatant } from '../../types/encounterState';
+
+const ReactionState = Schema.Literals(['available', 'used']);
+type ReactionState = typeof ReactionState.Type;
+
+const decodeReactionSelection = Schema.decodeUnknownSync(Schema.Tuple([ReactionState]));
 
 export interface CombatantDetailDrawerProps {
   combatant: Combatant | null;
@@ -60,18 +64,13 @@ export const CombatantDetailDrawer: FC<CombatantDetailDrawerProps> = ({
       throw new Error('Reaction changed while no combatant is selected');
     }
 
-    match(groupValue)
-      .with(['available'], () => {
-        onMarkReactionUsed(combatant.id, false);
-      })
-      .with(['used'], () => {
-        onMarkReactionUsed(combatant.id, true);
-      })
-      // Pressing the selected item again empties the group; keep the current state.
-      .with([], () => undefined)
-      .otherwise(() => {
-        throw new Error(`Unexpected reaction selection: ${Arr.join(groupValue, ', ')}`);
-      });
+    // Pressing the selected item again empties the group; keep the current state.
+    if (groupValue.length === 0) {
+      return;
+    }
+
+    const [nextReactionState]: readonly [ReactionState] = decodeReactionSelection(groupValue);
+    onMarkReactionUsed(combatant.id, nextReactionState === 'used');
   };
 
   return (
@@ -224,7 +223,7 @@ export const CombatantDetailDrawer: FC<CombatantDetailDrawerProps> = ({
                   <p className="text-sm text-muted-foreground">No active effects.</p>
                 ) : (
                   <div className="flex flex-col gap-2">
-                    {Arr.map(combatant.effects, effect => (
+                    {combatant.effects.map(effect => (
                       <div className="flex items-center gap-2 rounded-lg border p-2" key={effect.id}>
                         <div className="flex grow flex-col">
                           <span className="text-sm">{effect.name}</span>
@@ -254,17 +253,17 @@ export const CombatantDetailDrawer: FC<CombatantDetailDrawerProps> = ({
               <section className="flex flex-col gap-2">
                 <h3 className="text-sm font-medium">Damage modifiers</h3>
                 <div className="flex flex-wrap gap-1">
-                  {Arr.map(combatant.damageImmunities, immunity => (
+                  {combatant.damageImmunities.map(immunity => (
                     <Badge key={`immune-${immunity}`} variant="success">
                       Immune: {immunity}
                     </Badge>
                   ))}
-                  {Arr.map(combatant.damageResistances, resistance => (
+                  {combatant.damageResistances.map(resistance => (
                     <Badge key={`resist-${resistance}`} variant="info">
                       Resist: {resistance}
                     </Badge>
                   ))}
-                  {Arr.map(combatant.damageVulnerabilities, vulnerability => (
+                  {combatant.damageVulnerabilities.map(vulnerability => (
                     <Badge key={`vuln-${vulnerability}`} variant="warning">
                       Vulnerable: {vulnerability}
                     </Badge>

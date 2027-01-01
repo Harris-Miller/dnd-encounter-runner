@@ -1,5 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Func from '@ts-fns/stdlib/function';
 import { SkipForwardIcon } from 'lucide-react';
 import type { FC } from 'react';
 
@@ -24,11 +22,9 @@ export const InitiativeTracker: FC<InitiativeTrackerProps> = ({
   selectedCombatantId,
   state,
 }) => {
-  const ordered = Func.pipe(
-    state.initiativeOrder,
-    Arr.map(id => state.combatants[id]),
-    Arr.filter((combatant): combatant is Combatant => combatant != null),
-  );
+  const ordered = state.initiativeOrder
+    .map(id => state.combatants[id])
+    .filter((combatant): combatant is Combatant => combatant != null);
 
   return (
     <Card>
@@ -36,20 +32,20 @@ export const InitiativeTracker: FC<InitiativeTrackerProps> = ({
         <CardTitle>Initiative</CardTitle>
         <CardDescription>Round {String(state.round)}</CardDescription>
         <CardAction>
-          <Button disabled={isAdvancing === true || Arr.isEmpty(ordered)} onClick={onAdvanceTurn} size="sm">
+          <Button disabled={isAdvancing === true || ordered.length === 0} onClick={onAdvanceTurn} size="sm">
             <SkipForwardIcon data-icon="inline-start" />
             Next turn
           </Button>
         </CardAction>
       </CardHeader>
       <CardContent>
-        {Arr.isEmpty(ordered) ? (
+        {ordered.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No combatants yet. Add players and monsters to start tracking initiative.
           </p>
         ) : (
           <div className="flex flex-col gap-2">
-            {Arr.map(ordered, (combatant, index) => (
+            {ordered.map((combatant, index) => (
               <CombatantCard
                 combatant={combatant}
                 isCurrentTurn={index === state.turnIndex}

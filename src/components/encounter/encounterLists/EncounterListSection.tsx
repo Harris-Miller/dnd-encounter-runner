@@ -1,6 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import * as Arr from '@ts-fns/stdlib/array';
 import { PlusIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { FC } from 'react';
@@ -98,7 +97,10 @@ export const EncounterListSection: FC<EncounterListSectionProps> = ({
 
   const pendingDeleteEncounter = (() => {
     if (pendingDeleteId == null) return null;
-    const pending = Arr.find.assert(encounters, encounter => encounter.id === pendingDeleteId);
+    const pending = encounters.find(encounter => encounter.id === pendingDeleteId);
+    if (pending == null) {
+      throw new Error(`Encounter "${pendingDeleteId}" pending deletion is not in the list`);
+    }
     return pending;
   })();
 

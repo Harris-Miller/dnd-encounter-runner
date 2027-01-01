@@ -1,4 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
 import type { FC, MouseEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -38,11 +37,11 @@ export const MarketingFooter: FC = () => {
     <footer className="mt-16 border-t py-12">
       <div className="mx-auto w-full max-w-screen-2xl px-4 sm:px-6">
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:grid-cols-4">
-          {Arr.map(FOOTER_LINK_GROUPS, group => (
+          {FOOTER_LINK_GROUPS.map(group => (
             <div className="flex flex-col gap-3" key={group.title}>
               <h4 className="text-sm font-semibold">{group.title}</h4>
               <ul className="flex flex-col gap-2">
-                {Arr.map(group.links, link => (
+                {group.links.map(link => (
                   <li key={link.label}>
                     <a
                       className="text-sm text-muted-foreground hover:text-foreground"

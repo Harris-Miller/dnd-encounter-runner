@@ -1,8 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Func from '@ts-fns/stdlib/function';
-import * as Obj from '@ts-fns/stdlib/object';
-import * as Set from '@ts-fns/stdlib/set';
-import * as Str from '@ts-fns/stdlib/string';
 import type { InferInsertModel } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import { reset, seed } from 'drizzle-seed';
@@ -13,10 +8,10 @@ type SeedRefineTableKey = 'magicItems' | 'monsters' | 'spells';
 
 type SeedDb = ReturnType<typeof createSeedClient>['db'];
 
-const OMIT_VALUE_COLUMNS = Set.from(['createdAt', 'id', 'updatedAt']);
+const OMIT_VALUE_COLUMNS = new Set(['createdAt', 'id', 'updatedAt']);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Arr.isArray(value);
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const readRowValue = <Table extends PgTable>(row: InferInsertModel<Table>, key: string): unknown => {
   if (!isRecord(row)) {
@@ -37,36 +32,35 @@ export const resetAndDeterministicSeedPgTable = async <Table extends PgTable>(pa
 
   await reset(db, { [refineTableKey]: table });
 
-  if (Arr.isEmpty(rows)) {
+  if (rows.length === 0) {
     return;
   }
 
-  const falseColumnSet = Set.from(columnsFalse);
+  const falseColumnSet = new Set(columnsFalse);
 
-  const keys = Arr.flatMap(rows, row => {
+  const keys = rows.flatMap(row => {
     if (!isRecord(row)) {
       throw new Error('Each seed row must be a plain object.');
     }
 
-    return Arr.filter(Obj.keys(row), key => !OMIT_VALUE_COLUMNS.has(key) && !falseColumnSet.has(key));
+    return Object.keys(row).filter(key => !OMIT_VALUE_COLUMNS.has(key) && !falseColumnSet.has(key));
   });
 
-  const sortedDataKeys = Func.pipe(keys, Arr.unique, Arr.sort(Str.compare));
+  const sortedDataKeys = [...new Set(keys)].toSorted();
 
   await seed(db, { [refineTableKey]: table } as never, { count: rows.length, seed: seedNumber }).refine(funcs => {
-    const dataKeyEntries = Arr.map(
-      sortedDataKeys,
-      key => [key, funcs.valuesFromArray({ values: Arr.map(rows, row => readRowValue(row, key)) as never })] as const,
+    const dataKeyEntries = sortedDataKeys.map(
+      key => [key, funcs.valuesFromArray({ values: rows.map(row => readRowValue(row, key)) as never })] as const,
     );
 
-    const falseEntries = Arr.map(columnsFalse, key => [key, false] as const);
+    const falseEntries = columnsFalse.map(key => [key, false] as const);
 
     const columns: Record<string, unknown> = {
       createdAt: false,
       id: funcs.uuid(),
       updatedAt: false,
-      ...Obj.fromEntries(dataKeyEntries),
-      ...Obj.fromEntries(falseEntries),
+      ...Object.fromEntries(dataKeyEntries),
+      ...Object.fromEntries(falseEntries),
     };
 
     return {

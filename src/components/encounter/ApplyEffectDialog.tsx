@@ -1,11 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Func from '@ts-fns/stdlib/function';
-import * as Obj from '@ts-fns/stdlib/object';
-import * as Str from '@ts-fns/stdlib/string';
+import { Schema } from 'effect';
 import { useId, useMemo, useState } from 'react';
 import type { FC } from 'react';
-import { match } from 'ts-pattern';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -38,15 +34,15 @@ import type {
   EffectDescriptor,
   EffectExpiry,
   EffectSource,
-  StandardCondition,
   TickOn,
   TriggerEvent,
 } from '../../types/encounterState';
-import { STANDARD_CONDITION_IDS, TRIGGER_EVENT_TYPES } from '../../types/encounterState';
+import { StandardCondition, TRIGGER_EVENT_TYPES } from '../../types/encounterState';
 import { OptionSelect } from '../OptionSelect';
 import type { SelectOption } from '../OptionSelect';
 
-type Source = 'condition' | 'custom' | 'item' | 'spell';
+const Source = Schema.Literals(['condition', 'custom', 'item', 'spell']);
+type Source = typeof Source.Type;
 
 type DescriptorKind = EffectDescriptor['kind'];
 
@@ -85,15 +81,13 @@ const TICK_ON_OPTIONS: { label: string; value: TickOn }[] = [
   { label: 'End of round', value: 'end_of_round' },
 ];
 
-const DAMAGE_TYPE_OPTIONS: SelectOption[] = Arr.map(COMMON_DAMAGE_TYPES, damageType => ({
+const DAMAGE_TYPE_OPTIONS: SelectOption[] = COMMON_DAMAGE_TYPES.map(damageType => ({
   label: damageType,
   value: damageType,
 }));
 
-const DESCRIPTOR_KIND_OPTIONS: SelectOption[] = Func.pipe(
-  DESCRIPTOR_KIND_LABELS,
-  Obj.entries,
-  Arr.map(([value, label]: [string, string]): SelectOption => ({ label, value })),
+const DESCRIPTOR_KIND_OPTIONS: SelectOption[] = Object.entries(DESCRIPTOR_KIND_LABELS).map(
+  ([value, label]): SelectOption => ({ label, value }),
 );
 
 const EXPIRY_KIND_OPTIONS: { label: string; value: EffectExpiry['kind'] }[] = [
@@ -145,7 +139,7 @@ const buildDescriptor = (form: DescriptorFormState): EffectDescriptor | null => 
     case 'damage_resistance':
     case 'damage_vulnerability': {
       if (form.damageType.trim() === '') return null;
-      return { damageType: Func.pipe(form.damageType, Str.trim, Str.toLowerCase), kind: form.kind };
+      return { damageType: form.damageType.trim().toLowerCase(), kind: form.kind };
     }
     case 'reaction_available': {
       if (form.reactionName.trim() === '' || form.reactionTriggers.length === 0) return null;
@@ -193,7 +187,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
   const spells = spellsQuery.data ?? [];
   const conditions = useMemo(() => getAllConditions(), []);
   const conditionOptions = useMemo<SelectOption[]>(
-    () => Arr.map(conditions, condition => ({ label: condition.name, value: condition.id })),
+    () => conditions.map(condition => ({ label: condition.name, value: condition.id })),
     [conditions],
   );
 
@@ -214,12 +208,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
   };
 
   const handleSourceChange = (nextSourceValue: unknown) => {
-    const nextSource = match(nextSourceValue)
-      .returnType<Source>()
-      .with('condition', 'custom', 'item', 'spell', value => value)
-      .otherwise(() => {
-        throw new Error(`Unexpected effect source: ${String(nextSourceValue)}`);
-      });
+    const nextSource = Schema.decodeUnknownSync(Source)(nextSourceValue);
 
     setSource(nextSource);
     setRefId(null);
@@ -369,9 +358,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
               <OptionSelect
                 id={`${fieldId}-source-condition`}
                 onValueChange={next => {
-                  if (Arr.includes(STANDARD_CONDITION_IDS, next as StandardCondition)) {
-                    handleConditionSelect(next as StandardCondition);
-                  }
+                  handleConditionSelect(Schema.decodeUnknownSync(StandardCondition)(next));
                 }}
                 options={conditionOptions}
                 value={conditionId}
@@ -494,7 +481,8 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
               <OptionSelect
                 id={`${fieldId}-descriptor-condition`}
                 onValueChange={next => {
-                  setDescriptorForm(current => ({ ...current, conditionId: next as StandardCondition }));
+                  const nextConditionId = Schema.decodeUnknownSync(StandardCondition)(next);
+                  setDescriptorForm(current => ({ ...current, conditionId: nextConditionId }));
                 }}
                 options={conditionOptions}
                 value={descriptorForm.conditionId}
@@ -551,7 +539,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
                     <ComboboxValue>
                       {(reactionTriggers: TriggerEvent[]) => (
                         <>
-                          {Arr.map(reactionTriggers, trigger => (
+                          {reactionTriggers.map(trigger => (
                             <ComboboxChip key={trigger}>{trigger}</ComboboxChip>
                           ))}
                           <ComboboxChipsInput id={`${fieldId}-reaction-triggers`} />
@@ -629,7 +617,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
           <Field orientation="horizontal">
             <Switch checked={notifyOn.length > 0} disabled id={`${fieldId}-notify`} />
             <FieldLabel className="font-normal text-muted-foreground" htmlFor={`${fieldId}-notify`}>
-              Will notify the DM on: {Arr.isEmpty(notifyOn) ? 'no automatic triggers' : Arr.join(notifyOn, ', ')}
+              Will notify the DM on: {notifyOn.length === 0 ? 'no automatic triggers' : notifyOn.join(', ')}
             </FieldLabel>
           </Field>
         </FieldGroup>

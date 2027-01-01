@@ -1,6 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import * as Arr from '@ts-fns/stdlib/array';
 import { PlusIcon, Trash2Icon } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { FC } from 'react';
@@ -88,11 +87,8 @@ const CampaignsPage: FC = () => {
   };
 
   const campaigns = data ?? [];
-  const pendingDeleteCampaign = (() => {
-    if (pendingDeleteId == null) return null;
-    const found = Arr.find(campaigns, campaign => campaign.id === pendingDeleteId);
-    return found instanceof Error ? null : found;
-  })();
+  const pendingDeleteCampaign =
+    pendingDeleteId == null ? null : (campaigns.find(campaign => campaign.id === pendingDeleteId) ?? null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -127,7 +123,7 @@ const CampaignsPage: FC = () => {
 
       {!isLoading && !isError && campaigns.length > 0 && (
         <div className="flex flex-col gap-4">
-          {Arr.map(campaigns, campaign => (
+          {campaigns.map(campaign => (
             <Card className="flex-row items-center gap-2 py-0 pr-2" key={campaign.id}>
               <RouterLink
                 className="flex min-w-0 grow flex-col gap-1 p-4 text-foreground hover:bg-muted/50 hover:no-underline"

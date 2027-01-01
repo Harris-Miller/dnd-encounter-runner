@@ -1,5 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Func from '@ts-fns/stdlib/function';
 import { HeartIcon, ShieldIcon } from 'lucide-react';
 import type { FC, PropsWithChildren } from 'react';
 
@@ -13,18 +11,9 @@ import { STANDARD_CONDITIONS } from '../../data/conditions';
 import type { Combatant, EffectDescriptor } from '../../types/encounterState';
 
 const summarizeEffect = (provides: EffectDescriptor[], fallback: string): string => {
-  const standard = Func.pipe(
-    provides,
-    Arr.find(descriptor => descriptor.kind === 'condition'),
-    found => found.conditionId,
-    key => STANDARD_CONDITIONS[key].name,
-  );
+  const conditionDescriptor = provides.find(descriptor => descriptor.kind === 'condition');
 
-  if (standard instanceof Error) {
-    return fallback;
-  }
-
-  return standard;
+  return conditionDescriptor == null ? fallback : STANDARD_CONDITIONS[conditionDescriptor.conditionId].name;
 };
 
 const HintTooltip: FC<PropsWithChildren<{ className?: string; hint: string }>> = ({ children, className, hint }) => (
@@ -43,7 +32,7 @@ const ActionEconomyDots: FC<{ combatant: Combatant }> = ({ combatant }) => {
 
   return (
     <span className="flex gap-1">
-      {Arr.map(dots, dot => (
+      {dots.map(dot => (
         <HintTooltip
           className={cn('size-2 rounded-full border', dot.used ? 'bg-muted' : 'bg-success')}
           hint={`${dot.label}${dot.used ? ' (used)' : ''}`}
@@ -107,9 +96,9 @@ export const CombatantCard: FC<CombatantCardProps> = ({ combatant, isCurrentTurn
           </HintTooltip>
           <ActionEconomyDots combatant={combatant} />
         </span>
-        {Arr.length(combatant.effects) > 0 && (
+        {combatant.effects.length > 0 && (
           <span className="flex flex-wrap gap-1">
-            {Arr.map(combatant.effects, effect => (
+            {combatant.effects.map(effect => (
               <HintTooltip hint={effect.description} key={effect.id}>
                 <Badge variant="outline">
                   {`${summarizeEffect(effect.provides, effect.name)}${

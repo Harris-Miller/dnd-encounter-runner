@@ -1,6 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi } from '@tanstack/react-router';
-import * as Arr from '@ts-fns/stdlib/array';
 import { CopyIcon, LinkIcon, PencilIcon, RefreshCwIcon, UserMinusIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { FC } from 'react';
@@ -93,10 +92,7 @@ const CampaignDetailPage: FC = () => {
   const pendingRemoveCharacter =
     pendingRemoveCharacterId == null
       ? null
-      : (() => {
-          const found = Arr.find(characters, character => character.id === pendingRemoveCharacterId);
-          return found instanceof Error ? null : found;
-        })();
+      : (characters.find(character => character.id === pendingRemoveCharacterId) ?? null);
 
   const handleRenameOpen = () => {
     setRenameDraft(campaign.name);
@@ -253,7 +249,7 @@ const CampaignDetailPage: FC = () => {
 
         {!charactersQuery.isLoading && !charactersQuery.isError && characters.length > 0 && (
           <div className="flex flex-col gap-4">
-            {Arr.map(characters, character => (
+            {characters.map(character => (
               <Card className="flex-row items-center gap-2 py-0 pr-2" key={character.id}>
                 <RouterLink
                   className="flex min-w-0 grow flex-col gap-1 p-4 text-foreground hover:bg-muted/50 hover:no-underline"

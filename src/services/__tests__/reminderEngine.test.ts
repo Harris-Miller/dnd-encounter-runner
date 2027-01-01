@@ -1,4 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { EncounterEvent } from '../../types/encounterState';
@@ -74,11 +73,8 @@ describe('reminderEngine.generateReminders', () => {
 
     const reminders = generateReminders(state, event, buildFactories());
 
-    expect(Arr.map(reminders, reminder => reminder.kind)).toContain('damage_resistance');
-    const resistanceReminder = (() => {
-      const found = Arr.find(reminders, reminder => reminder.kind === 'damage_resistance');
-      return found instanceof Error ? undefined : found;
-    })();
+    expect(reminders.map(reminder => reminder.kind)).toContain('damage_resistance');
+    const resistanceReminder = reminders.find(reminder => reminder.kind === 'damage_resistance');
     expect(resistanceReminder?.message).toContain('half damage');
   });
 
@@ -112,10 +108,7 @@ describe('reminderEngine.generateReminders', () => {
 
     const reminders = generateReminders(state, event, buildFactories());
 
-    const concSave = (() => {
-      const found = Arr.find(reminders, reminder => reminder.kind === 'concentration_save');
-      return found instanceof Error ? undefined : found;
-    })();
+    const concSave = reminders.find(reminder => reminder.kind === 'concentration_save');
     expect(concSave).toBeDefined();
     expect(concSave?.combatantId).toBe('player-d');
     expect(concSave?.message).toContain('DC 10');
@@ -150,10 +143,7 @@ describe('reminderEngine.generateReminders', () => {
     };
 
     const reminders = generateReminders(state, event, buildFactories());
-    const concSave = (() => {
-      const found = Arr.find(reminders, reminder => reminder.kind === 'concentration_save');
-      return found instanceof Error ? undefined : found;
-    })();
+    const concSave = reminders.find(reminder => reminder.kind === 'concentration_save');
 
     expect(concSave?.message).toContain('DC 15');
   });
@@ -201,10 +191,7 @@ describe('reminderEngine.generateReminders', () => {
 
     const reminders = generateReminders(state, event, buildFactories());
 
-    const counterspellReminder = (() => {
-      const found = Arr.find(reminders, reminder => reminder.kind === 'reaction_prompt');
-      return found instanceof Error ? undefined : found;
-    })();
+    const counterspellReminder = reminders.find(reminder => reminder.kind === 'reaction_prompt');
     expect(counterspellReminder).toBeDefined();
     expect(counterspellReminder?.combatantId).toBe('player-c');
     expect(counterspellReminder?.message).toContain('Counterspell');
@@ -247,12 +234,7 @@ describe('reminderEngine.generateReminders', () => {
     };
 
     const reminders = generateReminders(state, event, buildFactories());
-    expect(
-      (() => {
-        const found = Arr.find(reminders, reminder => reminder.kind === 'reaction_prompt');
-        return found instanceof Error ? undefined : found;
-      })(),
-    ).toBeUndefined();
+    expect(reminders.find(reminder => reminder.kind === 'reaction_prompt')).toBeUndefined();
   });
 
   it('emits a condition_tick reminder at start of turn for poisoned', () => {
@@ -281,6 +263,6 @@ describe('reminderEngine.generateReminders', () => {
     };
 
     const reminders = generateReminders(state, event, buildFactories());
-    expect(Arr.some(reminders, reminder => reminder.kind === 'condition_tick')).toBe(true);
+    expect(reminders.some(reminder => reminder.kind === 'condition_tick')).toBe(true);
   });
 });

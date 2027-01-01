@@ -1,6 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import * as Arr from '@ts-fns/stdlib/array';
 import { PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import type { FC } from 'react';
@@ -81,11 +80,8 @@ const CharactersPage: FC = () => {
   };
 
   const characters = data ?? [];
-  const pendingDeleteCharacter = (() => {
-    if (pendingDeleteId == null) return null;
-    const found = Arr.find(characters, character => character.id === pendingDeleteId);
-    return found instanceof Error ? null : found;
-  })();
+  const pendingDeleteCharacter =
+    pendingDeleteId == null ? null : (characters.find(character => character.id === pendingDeleteId) ?? null);
   const createFormValid = isCharacterFormValid(createForm);
 
   return (
@@ -121,7 +117,7 @@ const CharactersPage: FC = () => {
 
       {!isLoading && !isError && characters.length > 0 && (
         <div className="flex flex-col gap-4">
-          {Arr.map(characters, character => (
+          {characters.map(character => (
             <Card className="flex-row items-center gap-2 py-0 pr-2" key={character.id}>
               <RouterLink
                 className="flex min-w-0 grow flex-col gap-1 p-4 text-foreground hover:bg-muted/50 hover:no-underline"

@@ -1,6 +1,5 @@
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Func from '@ts-fns/stdlib/function';
 import type { InferInsertModel } from 'drizzle-orm';
+import { Array as Arr } from 'effect';
 
 import { monsters } from '../schema/monsters.ts';
 import type { createSeedClient } from './connection.ts';
@@ -109,7 +108,7 @@ export const seedMonsters = async (params: {
 }): Promise<number> => {
   const { client, replaceExisting } = params;
   const path = resolveDataJsonPath('monsters.json');
-  const rows = Func.pipe(readJsonArray<MonsterJson>(path, 'monsters.json'), Arr.map(mapMonsterRow));
+  const rows = readJsonArray<MonsterJson>(path, 'monsters.json').map(mapMonsterRow);
 
   if (replaceExisting) {
     await resetAndDeterministicSeedPgTable({
@@ -121,7 +120,7 @@ export const seedMonsters = async (params: {
       table: monsters,
     });
   } else {
-    const batches = Arr.chunk(rows, 100);
+    const batches = Arr.chunksOf(rows, 100);
     for (const batch of batches) {
       await client.db.insert(monsters).values(batch);
     }

@@ -1,5 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Obj from '@ts-fns/stdlib/object';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -33,7 +31,7 @@ describe('encounterReducer', () => {
       const nextState = addCombatant(state, { combatant: playerB });
 
       expect(nextState.initiativeOrder).toStrictEqual(['b', 'a']);
-      expect(Obj.keys(nextState.combatants)).toHaveLength(2);
+      expect(Object.keys(nextState.combatants)).toHaveLength(2);
     });
 
     it('throws when adding a duplicate combatant id', () => {
@@ -51,7 +49,7 @@ describe('encounterReducer', () => {
 
       const nextState = removeCombatant(state, { combatantId: 'b' });
 
-      expect(Obj.keys(nextState.combatants)).toStrictEqual(['a']);
+      expect(Object.keys(nextState.combatants)).toStrictEqual(['a']);
       expect(nextState.initiativeOrder).toStrictEqual(['a']);
       expect(nextState.turnIndex).toBe(0);
     });
@@ -368,7 +366,7 @@ describe('encounterReducer', () => {
 
       expect(nextState.events).toHaveLength(1);
       expect(nextState.reminders.length).toBeGreaterThanOrEqual(1);
-      expect(Arr.some(nextState.reminders, reminder => reminder.kind === 'crit_damage_immunity')).toBe(true);
+      expect(nextState.reminders.some(reminder => reminder.kind === 'crit_damage_immunity')).toBe(true);
     });
   });
 });

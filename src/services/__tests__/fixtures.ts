@@ -1,6 +1,4 @@
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Func from '@ts-fns/stdlib/function';
-import * as Obj from '@ts-fns/stdlib/object';
+import { Order } from 'effect';
 
 import type { ActiveEffect, Combatant, EffectDescriptor, EncounterState } from '../../types/encounterState';
 import { DEFAULT_ACTION_ECONOMY } from '../../types/encounterState';
@@ -55,18 +53,18 @@ export const buildEffect = (
   ...overrides,
 });
 
+const byInitiative = Order.mapInput(Order.Number, (combatant: Combatant) => combatant.initiative ?? 0);
+
 export const buildState = (combatants: Combatant[]): EncounterState => {
-  const combatantsMap = Obj.indexBy(combatants, combatant => combatant.id);
+  const combatantsMap = Object.fromEntries(combatants.map(combatant => [combatant.id, combatant]));
 
   return {
     combatants: combatantsMap,
     events: [],
-    initiativeOrder: Func.pipe(
-      combatants,
-      Arr.sortBy(combatant => combatant.initiative ?? 0),
-      Arr.reverse,
-      Arr.map(combatant => combatant.id),
-    ),
+    initiativeOrder: combatants
+      .toSorted(byInitiative)
+      .toReversed()
+      .map(combatant => combatant.id),
     reminders: [],
     round: 1,
     turnIndex: 0,

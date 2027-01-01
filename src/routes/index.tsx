@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import * as Arr from '@ts-fns/stdlib/array';
 import type { FC } from 'react';
 
 import { AppLayout } from '../components/AppLayout';
@@ -40,7 +39,7 @@ const FEATURES: readonly Features[] = [
 const IndexComponent: FC = () => (
   <AppLayout header={<PublicHeader />}>
     <HeroSection />
-    {Arr.map(FEATURES, feature => (
+    {FEATURES.map(feature => (
       <FeatureSection
         description={feature.description}
         imagePosition={feature.imagePosition}

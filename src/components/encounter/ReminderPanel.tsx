@@ -1,9 +1,7 @@
-import * as Arr from '@ts-fns/stdlib/array';
-import * as Func from '@ts-fns/stdlib/function';
+import { Order, Schema } from 'effect';
 import { BellRingIcon, CheckIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
-import { match, P } from 'ts-pattern';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -40,7 +38,12 @@ const REMINDER_KIND_VARIANT: Record<Reminder['kind'], BadgeVariant> = {
   reaction_prompt: 'destructive',
 };
 
-type FilterMode = 'active' | 'all';
+const FilterMode = Schema.Literals(['active', 'all']);
+type FilterMode = typeof FilterMode.Type;
+
+const decodeFilterSelection = Schema.decodeUnknownSync(Schema.Tuple([FilterMode]));
+
+const byTimestamp = Order.mapInput(Order.String, (reminder: Reminder) => reminder.ts);
 
 export interface ReminderPanelProps {
   onDismissReminder: (reminderId: string) => void;
@@ -50,32 +53,22 @@ export interface ReminderPanelProps {
 export const ReminderPanel: FC<ReminderPanelProps> = ({ onDismissReminder, state }) => {
   const [filter, setFilter] = useState<FilterMode>('active');
 
-  const allReminders = useMemo(
-    () =>
-      Func.pipe(
-        state.reminders,
-        Arr.sortBy(reminder => reminder.ts),
-        Arr.reverse,
-      ),
-    [state.reminders],
-  );
+  const allReminders = useMemo(() => state.reminders.toSorted(byTimestamp).toReversed(), [state.reminders]);
   const activeReminders = useMemo(
-    () => Arr.filter(allReminders, (reminder: Reminder): boolean => !reminder.dismissed),
+    () => allReminders.filter((reminder: Reminder): boolean => !reminder.dismissed),
     [allReminders],
   );
   const visibleReminders = filter === 'active' ? activeReminders : allReminders;
-  const activeCount = Arr.length(activeReminders);
+  const activeCount = activeReminders.length;
 
   const handleFilterChange = (groupValue: string[]) => {
-    match(groupValue)
-      .with([P.union('active', 'all')], ([nextFilter]) => {
-        setFilter(nextFilter);
-      })
-      // Pressing the selected item again empties the group; keep the current filter.
-      .with([], () => undefined)
-      .otherwise(() => {
-        throw new Error(`Unexpected reminder filter selection: ${Arr.join(groupValue, ', ')}`);
-      });
+    // Pressing the selected item again empties the group; keep the current filter.
+    if (groupValue.length === 0) {
+      return;
+    }
+
+    const [nextFilter] = decodeFilterSelection(groupValue);
+    setFilter(nextFilter);
   };
 
   return (
@@ -100,13 +93,13 @@ export const ReminderPanel: FC<ReminderPanelProps> = ({ onDismissReminder, state
       </CardHeader>
 
       <CardContent>
-        {Arr.isEmpty(visibleReminders) ? (
+        {visibleReminders.length === 0 ? (
           <Alert variant={activeCount === 0 ? 'success' : 'info'}>
             <AlertDescription>{filter === 'active' ? 'No active reminders.' : 'No reminders yet.'}</AlertDescription>
           </Alert>
         ) : (
           <div className="flex flex-col gap-2">
-            {Arr.map(visibleReminders, reminder => {
+            {visibleReminders.map(reminder => {
               const combatant = reminder.combatantId == null ? null : state.combatants[reminder.combatantId];
               return (
                 <div
@@ -150,7 +143,7 @@ export const ReminderPanel: FC<ReminderPanelProps> = ({ onDismissReminder, state
         <CardFooter>
           <Button
             onClick={() => {
-              Arr.forEach(activeReminders, reminder => {
+              activeReminders.forEach(reminder => {
                 onDismissReminder(reminder.id);
               });
             }}

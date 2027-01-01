@@ -1,6 +1,4 @@
-import * as Lens from '@ts-fns/stdlib/lens';
-import * as Obj from '@ts-fns/stdlib/object';
-import { match } from 'ts-pattern';
+import { Match, Record as Rec } from 'effect';
 
 import type {
   ActiveEffect,
@@ -36,6 +34,12 @@ const requireCombatant = (state: EncounterState, combatantId: string): Combatant
   return combatant;
 };
 
+const replaceCombatant = (state: EncounterState, nextCombatant: Combatant): EncounterState => {
+  requireCombatant(state, nextCombatant.id);
+
+  return { ...state, combatants: { ...state.combatants, [nextCombatant.id]: nextCombatant } };
+};
+
 export interface AddCombatantInput {
   combatant: Combatant;
 }
@@ -60,7 +64,7 @@ export const removeCombatant = (state: EncounterState, { combatantId }: RemoveCo
     throw new Error(`Combatant "${combatantId}" not found in encounter`);
   }
 
-  const nextCombatants = Obj.omit(state.combatants, combatantId);
+  const nextCombatants = Rec.remove(state.combatants, combatantId);
   const nextOrder = state.initiativeOrder.filter(id => id !== combatantId);
   const clampedTurnIndex = Math.min(state.turnIndex, Math.max(0, nextOrder.length - 1));
 
@@ -76,9 +80,7 @@ export const adjustHp = (state: EncounterState, { combatantId, delta }: AdjustHp
   const combatant = requireCombatant(state, combatantId);
   const nextHp = Math.max(0, Math.min(combatant.maxHp, combatant.currentHp + delta));
 
-  return Lens.set(
-    Lens.compose.from<EncounterState>()(Lens.prop('combatants'), Lens.prop.assert(combatantId), Lens.prop('currentHp')),
-  )(state, nextHp);
+  return replaceCombatant(state, { ...combatant, currentHp: nextHp });
 };
 
 export interface SetInitiativeInput {
@@ -90,15 +92,8 @@ export const setInitiative = (
   state: EncounterState,
   { combatantId, initiative }: SetInitiativeInput,
 ): EncounterState => {
-  requireCombatant(state, combatantId);
-
-  const withInitiative: EncounterState = Lens.set(
-    Lens.compose.from<EncounterState>()(
-      Lens.prop('combatants'),
-      Lens.prop.assert(combatantId),
-      Lens.prop('initiative'),
-    ),
-  )(state, initiative);
+  const combatant = requireCombatant(state, combatantId);
+  const withInitiative = replaceCombatant(state, { ...combatant, initiative });
 
   return { ...withInitiative, initiativeOrder: sortInitiativeOrder(withInitiative.combatants) };
 };
@@ -112,16 +107,12 @@ export const markReactionUsed = (
   state: EncounterState,
   { combatantId, used }: MarkReactionUsedInput,
 ): EncounterState => {
-  requireCombatant(state, combatantId);
+  const combatant = requireCombatant(state, combatantId);
 
-  return Lens.set(
-    Lens.compose.from<EncounterState>()(
-      Lens.prop('combatants'),
-      Lens.prop.assert(combatantId),
-      Lens.prop('actionEconomy'),
-      Lens.prop('reactionUsed'),
-    ),
-  )(state, used);
+  return replaceCombatant(state, {
+    ...combatant,
+    actionEconomy: { ...combatant.actionEconomy, reactionUsed: used },
+  });
 };
 
 export interface ResetActionEconomyInput {
@@ -129,15 +120,9 @@ export interface ResetActionEconomyInput {
 }
 
 export const resetActionEconomy = (state: EncounterState, { combatantId }: ResetActionEconomyInput): EncounterState => {
-  requireCombatant(state, combatantId);
+  const combatant = requireCombatant(state, combatantId);
 
-  return Lens.set(
-    Lens.compose.from<EncounterState>()(
-      Lens.prop('combatants'),
-      Lens.prop.assert(combatantId),
-      Lens.prop('actionEconomy'),
-    ),
-  )(state, DEFAULT_ACTION_ECONOMY);
+  return replaceCombatant(state, { ...combatant, actionEconomy: DEFAULT_ACTION_ECONOMY });
 };
 
 export interface ApplyEffectInput {
@@ -149,9 +134,7 @@ export const applyEffect = (state: EncounterState, { combatantId, effect }: Appl
   const combatant = requireCombatant(state, combatantId);
   const nextEffects = [...combatant.effects, effect];
 
-  return Lens.set(
-    Lens.compose.from<EncounterState>()(Lens.prop('combatants'), Lens.prop.assert(combatantId), Lens.prop('effects')),
-  )(state, nextEffects);
+  return replaceCombatant(state, { ...combatant, effects: nextEffects });
 };
 
 export interface RemoveEffectInput {
@@ -163,9 +146,7 @@ export const removeEffect = (state: EncounterState, { combatantId, effectId }: R
   const combatant = requireCombatant(state, combatantId);
   const nextEffects = combatant.effects.filter(effect => effect.id !== effectId);
 
-  return Lens.set(
-    Lens.compose.from<EncounterState>()(Lens.prop('combatants'), Lens.prop.assert(combatantId), Lens.prop('effects')),
-  )(state, nextEffects);
+  return replaceCombatant(state, { ...combatant, effects: nextEffects });
 };
 
 export interface DismissReminderInput {
@@ -443,17 +424,19 @@ export type Transform =
  * transform descriptor.
  */
 export const applyTransform = (state: EncounterState, transform: Transform): EncounterState =>
-  match(transform)
-    .with({ type: 'addCombatant' }, ({ input }) => addCombatant(state, input))
-    .with({ type: 'removeCombatant' }, ({ input }) => removeCombatant(state, input))
-    .with({ type: 'adjustHp' }, ({ input }) => adjustHp(state, input))
-    .with({ type: 'setInitiative' }, ({ input }) => setInitiative(state, input))
-    .with({ type: 'markReactionUsed' }, ({ input }) => markReactionUsed(state, input))
-    .with({ type: 'resetActionEconomy' }, ({ input }) => resetActionEconomy(state, input))
-    .with({ type: 'applyEffect' }, ({ input }) => applyEffect(state, input))
-    .with({ type: 'removeEffect' }, ({ input }) => removeEffect(state, input))
-    .with({ type: 'dismissReminder' }, ({ input }) => dismissReminder(state, input))
-    .with({ type: 'recordEvent' }, ({ input }) => recordEvent(state, input))
-    .with({ type: 'advanceTurn' }, ({ input }) => advanceTurn(state, input))
-    .with({ type: 'advanceRound' }, ({ input }) => advanceRound(state, input))
-    .exhaustive();
+  Match.value(transform).pipe(
+    Match.discriminatorsExhaustive('type')({
+      addCombatant: ({ input }) => addCombatant(state, input),
+      adjustHp: ({ input }) => adjustHp(state, input),
+      advanceRound: ({ input }) => advanceRound(state, input),
+      advanceTurn: ({ input }) => advanceTurn(state, input),
+      applyEffect: ({ input }) => applyEffect(state, input),
+      dismissReminder: ({ input }) => dismissReminder(state, input),
+      markReactionUsed: ({ input }) => markReactionUsed(state, input),
+      recordEvent: ({ input }) => recordEvent(state, input),
+      removeCombatant: ({ input }) => removeCombatant(state, input),
+      removeEffect: ({ input }) => removeEffect(state, input),
+      resetActionEconomy: ({ input }) => resetActionEconomy(state, input),
+      setInitiative: ({ input }) => setInitiative(state, input),
+    }),
+  );

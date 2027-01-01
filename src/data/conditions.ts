@@ -1,5 +1,3 @@
-import * as Arr from '@ts-fns/stdlib/array';
-
 import { STANDARD_CONDITION_IDS } from '../types/encounterState';
 import type { StandardCondition, TickOn, TriggerEvent } from '../types/encounterState';
 
@@ -141,4 +139,4 @@ export const STANDARD_CONDITIONS: Record<StandardCondition, ConditionDef> = {
 
 export const getConditionById = (id: StandardCondition): ConditionDef => STANDARD_CONDITIONS[id];
 
-export const getAllConditions = (): ConditionDef[] => Arr.map(STANDARD_CONDITION_IDS, id => STANDARD_CONDITIONS[id]);
+export const getAllConditions = (): ConditionDef[] => STANDARD_CONDITION_IDS.map(id => STANDARD_CONDITIONS[id]);

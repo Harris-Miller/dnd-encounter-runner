@@ -1,5 +1,4 @@
 import { queryOptions } from '@tanstack/react-query';
-import * as Arr from '@ts-fns/stdlib/array';
 
 import { supabase } from '../services/supabase';
 import type { Database } from '../types/database.gen';
@@ -87,7 +86,7 @@ const searchMonsters = async (search: string): Promise<MonsterSummary[]> => {
     throw error;
   }
 
-  return Arr.map(data, rowToSummary);
+  return data.map(rowToSummary);
 };
 
 const fetchMonster = async (monsterId: string): Promise<MonsterDetail> => {
