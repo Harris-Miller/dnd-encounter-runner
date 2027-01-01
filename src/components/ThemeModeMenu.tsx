@@ -1,3 +1,4 @@
+import { Schema } from 'effect';
 import { MoonIcon, SunIcon, SunMoonIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { match } from 'ts-pattern';
@@ -28,7 +29,7 @@ export const ThemeModeMenu: FC = () => {
       <DropdownMenuContent align="end" className="w-32">
         <DropdownMenuRadioGroup
           onValueChange={(nextThemeMode: unknown) => {
-            setThemeMode(ThemeMode.parse(nextThemeMode));
+            setThemeMode(Schema.decodeUnknownSync(ThemeMode)(nextThemeMode));
           }}
           value={themeMode}
         >

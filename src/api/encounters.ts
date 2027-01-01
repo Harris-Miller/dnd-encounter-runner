@@ -9,7 +9,8 @@ import { applyTransform } from '../services/encounterReducer';
 import type { Transform } from '../services/encounterReducer';
 import { supabase } from '../services/supabase';
 import type { Database } from '../types/database.gen';
-import { EncounterState } from '../types/encounterState';
+import { decodeEncounterState } from '../types/encounterState';
+import type { EncounterState } from '../types/encounterState';
 import { getCachedUserProfile } from './userProfile';
 
 type EncounterRow = Database['public']['Tables']['encounters']['Row'];
@@ -47,12 +48,12 @@ const rowToDetail = (row: EncounterRow): EncounterDetail => ({
   createdAt: row.created_at,
   id: row.id,
   name: row.name,
-  state: EncounterState.parse(row.state),
+  state: decodeEncounterState(row.state),
   updatedAt: row.updated_at,
 });
 
 const rowToListItem = (row: EncounterRow): EncounterListItem => {
-  const state = EncounterState.parse(row.state);
+  const state = decodeEncounterState(row.state);
 
   return {
     active: row.active,
@@ -314,7 +315,7 @@ const dispatchTransform = async (
     throw result.error;
   }
 
-  return EncounterState.parse(result.data);
+  return decodeEncounterState(result.data);
 };
 
 export interface ApplyTransformContext {

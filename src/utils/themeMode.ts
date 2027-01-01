@@ -1,14 +1,20 @@
+import { Schema } from 'effect';
 import { useSyncExternalStore } from 'react';
-import { z } from 'zod';
 
-export const ThemeMode = z.enum(['dark', 'light', 'system']);
-export type ThemeMode = z.infer<typeof ThemeMode>;
+export const ThemeMode = Schema.Literals(['dark', 'light', 'system']);
+export type ThemeMode = typeof ThemeMode.Type;
+
+const isThemeMode = Schema.is(ThemeMode);
 
 const themeModeStorageKey = 'theme-mode';
 const themeModeChangeEvent = 'theme-mode-change';
 const prefersDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-const readThemeMode = (): ThemeMode => ThemeMode.catch('system').parse(localStorage.getItem(themeModeStorageKey));
+const readThemeMode = (): ThemeMode => {
+  const storedThemeMode = localStorage.getItem(themeModeStorageKey);
+
+  return isThemeMode(storedThemeMode) ? storedThemeMode : 'system';
+};
 
 const applyThemeMode = (themeMode: ThemeMode) => {
   const isDark = themeMode === 'dark' || (themeMode === 'system' && prefersDarkQuery.matches);
