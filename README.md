@@ -1,6 +1,6 @@
 # D&D Encounter Runner
 
-A modern web application built with Vite, React, TypeScript, Vitest, and Material-UI.
+A modern web application built with Vite, React, TypeScript, Vitest, Tailwind CSS, and shadcn.io components.
 
 ## Tech Stack
 
@@ -8,7 +8,8 @@ A modern web application built with Vite, React, TypeScript, Vitest, and Materia
 - **React** - UI library
 - **TypeScript** - Type-safe JavaScript
 - **Vitest** - Fast unit test framework
-- **Material-UI (MUI)** - React component library
+- **Tailwind CSS** - Utility-first styling
+- **shadcn.io** - Base UI components copied into `src/components/ui/`
 
 ## Getting Started
 
@@ -40,6 +41,20 @@ Preview the production build:
 
 ```bash
 pnpm preview
+```
+
+### UI Components
+
+Components come from the [shadcn.io](https://www.shadcn.io) registry, which needs a free account token. Put it in `.env.local`:
+
+```bash
+SHADCNIO_TOKEN=your-token
+```
+
+Then add a component:
+
+```bash
+pnpm dlx shadcn@latest add @shadcnio/base/<name>
 ```
 
 ### Testing

@@ -1,5 +1,15 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import type { FC } from 'react';
+
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 
 export interface CharacterDeleteDialogProps {
   characterName: null | string;
@@ -16,18 +26,27 @@ export const CharacterDeleteDialog: FC<CharacterDeleteDialogProps> = ({
   onConfirm,
   open,
 }) => (
-  <Dialog fullWidth maxWidth="xs" onClose={onCancel} open={open}>
-    <DialogTitle>Delete character</DialogTitle>
-    <DialogContent>
-      <Typography variant="body2">
-        Delete <strong>{characterName ?? 'this character'}</strong>? This cannot be undone.
-      </Typography>
-    </DialogContent>
-    <DialogActions>
-      <Button onClick={onCancel}>Cancel</Button>
-      <Button color="error" disabled={isPending} onClick={onConfirm} variant="contained">
-        Delete
-      </Button>
-    </DialogActions>
-  </Dialog>
+  <AlertDialog
+    onOpenChange={nextOpen => {
+      if (!nextOpen) {
+        onCancel();
+      }
+    }}
+    open={open}
+  >
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Delete character</AlertDialogTitle>
+        <AlertDialogDescription>
+          Delete <strong>{characterName ?? 'this character'}</strong>? This cannot be undone.
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>Cancel</AlertDialogCancel>
+        <Button disabled={isPending} onClick={onConfirm} variant="destructive">
+          Delete
+        </Button>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
 );

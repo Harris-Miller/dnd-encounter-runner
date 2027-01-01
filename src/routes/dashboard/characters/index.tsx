@@ -1,27 +1,16 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardActionArea,
-  CardContent,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Skeleton,
-  Stack,
-  Tooltip,
-  Typography,
-} from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import * as Arr from '@ts-fns/stdlib/array';
+import { PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import type { FC } from 'react';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { mutateCreateCharacter, mutateDeleteCharacter, queryCharactersList } from '../../../api/characters';
 import { CharacterDeleteDialog } from '../../../components/characters/CharacterDeleteDialog';
@@ -32,6 +21,7 @@ import {
 } from '../../../components/characters/characterForm';
 import type { CharacterFormValues } from '../../../components/characters/characterForm';
 import { CharacterFormFields } from '../../../components/characters/CharacterFormFields';
+import { RouterLink } from '../../../components/RouterLink';
 import { queryClient } from '../../../queryClient';
 
 const formatTimestamp = (raw: string): string => {
@@ -99,90 +89,98 @@ const CharactersPage: FC = () => {
   const createFormValid = isCharacterFormValid(createForm);
 
   return (
-    <Stack spacing={3}>
-      <Box sx={{ alignItems: 'center', display: 'flex', gap: 2 }}>
-        <Typography variant="h4">Characters</Typography>
-        <Box sx={{ flexGrow: 1 }} />
-        <Button onClick={handleCreateOpen} startIcon={<AddIcon />} variant="contained">
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-4">
+        <h2 className="font-heading text-3xl font-semibold">Characters</h2>
+        <Button className="ml-auto" onClick={handleCreateOpen}>
+          <PlusIcon data-icon="inline-start" />
           New character
         </Button>
-      </Box>
+      </div>
 
       {isLoading ? (
-        <Stack spacing={2}>
-          <Skeleton height={96} variant="rectangular" />
-          <Skeleton height={96} variant="rectangular" />
-        </Stack>
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24" />
+        </div>
       ) : null}
 
-      {isError ? <Alert severity="error">Failed to load characters.</Alert> : null}
+      {isError ? (
+        <Alert variant="destructive">
+          <AlertDescription>Failed to load characters.</AlertDescription>
+        </Alert>
+      ) : null}
 
       {!isLoading && !isError && characters.length === 0 && (
-        <Alert severity="info">
-          No characters yet. Click <strong>New character</strong> to add one to your roster.
+        <Alert variant="info">
+          <AlertDescription>
+            No characters yet. Click <strong>New character</strong> to add one to your roster.
+          </AlertDescription>
         </Alert>
       )}
 
       {!isLoading && !isError && characters.length > 0 && (
-        <Stack spacing={2}>
+        <div className="flex flex-col gap-4">
           {Arr.map(characters, character => (
-            <Card key={character.id} variant="outlined">
-              <Box sx={{ alignItems: 'center', display: 'flex' }}>
-                <CardActionArea
-                  onClick={() => {
-                    navigate({ params: { characterId: character.id }, to: '/dashboard/characters/$characterId' });
-                  }}
-                  sx={{ flexGrow: 1 }}
-                >
-                  <CardContent>
-                    <Typography variant="h6">{character.name}</Typography>
-                    <Typography sx={{ color: 'text.secondary' }} variant="body2">
-                      Level {String(character.level)} · AC {String(character.armorClass)} ·{' '}
-                      {String(character.maxHitPoints)} HP · Updated {formatTimestamp(character.updatedAt)}
-                    </Typography>
-                    {character.notes != null && character.notes !== '' && (
-                      <Typography noWrap sx={{ color: 'text.secondary', mt: 0.5 }} variant="body2">
-                        {character.notes}
-                      </Typography>
-                    )}
-                  </CardContent>
-                </CardActionArea>
-                <Box sx={{ pr: 1 }}>
-                  <Tooltip title="Delete character">
-                    <IconButton
+            <Card className="flex-row items-center gap-2 py-0 pr-2" key={character.id}>
+              <RouterLink
+                className="flex min-w-0 grow flex-col gap-1 p-4 text-foreground hover:bg-muted/50 hover:no-underline"
+                params={{ characterId: character.id }}
+                to="/dashboard/characters/$characterId"
+              >
+                <span className="font-heading text-lg font-medium">{character.name}</span>
+                <span className="text-sm text-muted-foreground">
+                  Level {String(character.level)} · AC {String(character.armorClass)} · {String(character.maxHitPoints)}{' '}
+                  HP · Updated {formatTimestamp(character.updatedAt)}
+                </span>
+                {character.notes != null && character.notes !== '' && (
+                  <span className="truncate text-sm text-muted-foreground">{character.notes}</span>
+                )}
+              </RouterLink>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
                       aria-label="Delete character"
-                      color="error"
                       onClick={() => {
                         handleDeleteRequest(character.id);
                       }}
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                  </Tooltip>
-                </Box>
-              </Box>
+                      size="icon"
+                      variant="destructive"
+                    />
+                  }
+                >
+                  <Trash2Icon />
+                </TooltipTrigger>
+                <TooltipContent>Delete character</TooltipContent>
+              </Tooltip>
             </Card>
           ))}
-        </Stack>
+        </div>
       )}
 
-      <Dialog fullWidth maxWidth="sm" onClose={handleCreateClose} open={createOpen}>
-        <DialogTitle>New character</DialogTitle>
+      <Dialog
+        onOpenChange={nextOpen => {
+          if (!nextOpen) {
+            handleCreateClose();
+          }
+        }}
+        open={createOpen}
+      >
         <DialogContent>
-          <Box sx={{ pt: 1 }}>
-            <CharacterFormFields disabled={createMutation.isPending} onChange={setCreateForm} values={createForm} />
-          </Box>
+          <DialogHeader>
+            <DialogTitle>New character</DialogTitle>
+          </DialogHeader>
+          <CharacterFormFields disabled={createMutation.isPending} onChange={setCreateForm} values={createForm} />
+          <DialogFooter>
+            <Button onClick={handleCreateClose} variant="outline">
+              Cancel
+            </Button>
+            <Button disabled={!createFormValid || createMutation.isPending} onClick={handleCreateConfirm}>
+              Create
+            </Button>
+          </DialogFooter>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCreateClose}>Cancel</Button>
-          <Button
-            disabled={!createFormValid || createMutation.isPending}
-            onClick={handleCreateConfirm}
-            variant="contained"
-          >
-            Create
-          </Button>
-        </DialogActions>
       </Dialog>
 
       <CharacterDeleteDialog
@@ -192,7 +190,7 @@ const CharactersPage: FC = () => {
         onConfirm={handleDeleteConfirm}
         open={pendingDeleteId !== null}
       />
-    </Stack>
+    </div>
   );
 };
 

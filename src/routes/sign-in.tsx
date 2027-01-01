@@ -1,20 +1,25 @@
-import FacebookIcon from '@mui/icons-material/Facebook';
-import GoogleIcon from '@mui/icons-material/Google';
-import { Box, Button, Container, Divider, Paper, TextField, Typography } from '@mui/material';
 import type { Provider } from '@supabase/supabase-js';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useSearch } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { FC } from 'react';
 
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Field, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+
 import { mutateSignInWithOAuth, mutateSignInWithPassword } from '../api/auth';
-import { DiscordIcon } from '../components/DiscordIcon';
 import { FullScreenCenter } from '../components/FullScreenCenter';
+import { DiscordIcon, FacebookIcon, GoogleIcon } from '../components/icons/BrandIcons';
 import { RouterLink } from '../components/RouterLink';
 import { absoluteBasepath } from '../router';
 
 const SignInComponent: FC = () => {
   const searchParams = useSearch({ from: '/sign-in' });
+  const emailInputId = useId();
+  const passwordInputId = useId();
   const redirectParam = (searchParams as { redirect?: string }).redirect ?? '/dashboard';
 
   const [email, setEmail] = useState('');
@@ -48,89 +53,86 @@ const SignInComponent: FC = () => {
 
   return (
     <FullScreenCenter>
-      <Container maxWidth="sm">
-        <Paper elevation={6} sx={{ alignItems: 'center', display: 'flex', flexDirection: 'column', padding: '24px' }}>
-          <Typography sx={{ alignItems: 'center', display: 'flex', marginBottom: '24px' }} variant="h3">
-            DnD Encounter Runner
-          </Typography>
-          <Typography sx={{ marginBottom: '24px' }} variant="h5">
-            Sign In
-          </Typography>
-          <Button
-            onClick={() => {
-              handleOAuthSignIn('google');
-            }}
-            startIcon={<GoogleIcon />}
-            sx={{ marginBottom: '12px', width: '100%' }}
-            variant="outlined"
-          >
-            Google
-          </Button>
-          <Button
-            onClick={() => {
-              handleOAuthSignIn('discord');
-            }}
-            startIcon={<DiscordIcon />}
-            sx={{ marginBottom: '12px', width: '100%' }}
-            variant="outlined"
-          >
-            Discord
-          </Button>
-          <Button
-            startIcon={<FacebookIcon />}
-            sx={{ '&:hover': { cursor: 'not-allowed' }, marginBottom: '12px', width: '100%' }}
-            variant="outlined"
-          >
-            Facebook
-          </Button>
-          <Divider sx={{ marginY: '16px', width: '100%' }}>or</Divider>
-          {passwordMutation.isError ? (
-            <Typography color="error" sx={{ marginBottom: '16px' }}>
-              {passwordMutation.error.message}
-            </Typography>
-          ) : null}
-          <Box
-            component="form"
-            onSubmit={event => {
-              event.preventDefault();
-              handlePasswordSignIn();
-            }}
-            sx={{ width: '100%' }}
-          >
-            <TextField
-              autoComplete="email"
-              fullWidth
-              label="Email"
-              margin="dense"
-              onChange={event => {
-                setEmail(event.target.value);
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl">DnD Encounter Runner</CardTitle>
+          <CardDescription>Sign In</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup>
+            <Field>
+              <Button
+                onClick={() => {
+                  handleOAuthSignIn('google');
+                }}
+                variant="outline"
+              >
+                <GoogleIcon data-icon="inline-start" />
+                Google
+              </Button>
+              <Button
+                onClick={() => {
+                  handleOAuthSignIn('discord');
+                }}
+                variant="outline"
+              >
+                <DiscordIcon data-icon="inline-start" />
+                Discord
+              </Button>
+              <Button className="cursor-not-allowed" variant="outline">
+                <FacebookIcon data-icon="inline-start" />
+                Facebook
+              </Button>
+            </Field>
+            <FieldSeparator>or</FieldSeparator>
+            {passwordMutation.isError ? (
+              <Alert variant="destructive">
+                <AlertDescription>{passwordMutation.error.message}</AlertDescription>
+              </Alert>
+            ) : null}
+            <form
+              className="flex flex-col gap-4"
+              onSubmit={event => {
+                event.preventDefault();
+                handlePasswordSignIn();
               }}
-              type="email"
-              value={email}
-              variant="standard"
-            />
-            <TextField
-              autoComplete="current-password"
-              fullWidth
-              label="Password"
-              margin="dense"
-              onChange={event => {
-                setPassword(event.target.value);
-              }}
-              sx={{ marginBottom: '16px' }}
-              type="password"
-              value={password}
-              variant="standard"
-            />
-            <Button disabled={isPasswordSubmitDisabled} fullWidth type="submit" variant="contained">
-              Sign In
-            </Button>
-          </Box>
-          <Typography sx={{ marginTop: '16px' }} variant="body2">
+            >
+              <Field>
+                <FieldLabel htmlFor={emailInputId}>Email</FieldLabel>
+                <Input
+                  autoComplete="email"
+                  id={emailInputId}
+                  onChange={event => {
+                    setEmail(event.target.value);
+                  }}
+                  type="email"
+                  value={email}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={passwordInputId}>Password</FieldLabel>
+                <Input
+                  autoComplete="current-password"
+                  id={passwordInputId}
+                  onChange={event => {
+                    setPassword(event.target.value);
+                  }}
+                  type="password"
+                  value={password}
+                />
+              </Field>
+              <Button disabled={isPasswordSubmitDisabled} type="submit">
+                Sign In
+              </Button>
+            </form>
+          </FieldGroup>
+        </CardContent>
+        <CardFooter className="justify-center text-sm">
+          <p>
             Don&apos;t have an account? <RouterLink to="/sign-up">Sign up</RouterLink>
-          </Typography>
-        </Paper>
-      </Container>
+          </p>
+        </CardFooter>
+      </Card>
     </FullScreenCenter>
   );
 };

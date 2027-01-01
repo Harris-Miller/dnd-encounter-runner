@@ -1,22 +1,25 @@
-import AddIcon from '@mui/icons-material/Add';
-import {
-  Alert,
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Skeleton,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import * as Arr from '@ts-fns/stdlib/array';
-import { useState } from 'react';
+import { PlusIcon } from 'lucide-react';
+import { useId, useState } from 'react';
 import type { FC } from 'react';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 
 import { mutateCreateEncounter, mutateDeleteEncounter } from '../../../api/encounters';
 import type { EncounterListItem } from '../../../api/encounters';
@@ -40,6 +43,7 @@ export const EncounterListSection: FC<EncounterListSectionProps> = ({
   showHeading = true,
 }) => {
   const navigate = useNavigate();
+  const encounterNameInputId = useId();
   const createMutation = useMutation({
     ...mutateCreateEncounter(campaignId),
     mutationKey: ['encounters', 'create', campaignId],
@@ -98,44 +102,48 @@ export const EncounterListSection: FC<EncounterListSectionProps> = ({
     return pending;
   })();
 
+  const newEncounterButton = isOwner ? (
+    <Button className="ml-auto" onClick={handleCreateOpen}>
+      <PlusIcon data-icon="inline-start" />
+      New encounter
+    </Button>
+  ) : null;
+
   return (
-    <Stack spacing={2}>
+    <section className="flex flex-col gap-4">
       {showHeading ? (
-        <Box sx={{ alignItems: 'center', display: 'flex', gap: 2 }}>
-          <Typography variant="h5">Encounters</Typography>
-          <Box sx={{ flexGrow: 1 }} />
-          {isOwner ? (
-            <Button onClick={handleCreateOpen} startIcon={<AddIcon />} variant="contained">
-              New encounter
-            </Button>
-          ) : null}
-        </Box>
-      ) : isOwner ? (
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Button onClick={handleCreateOpen} startIcon={<AddIcon />} variant="contained">
-            New encounter
-          </Button>
-        </Box>
-      ) : null}
+        <div className="flex items-center gap-4">
+          <h3 className="font-heading text-xl font-semibold">Encounters</h3>
+          {newEncounterButton}
+        </div>
+      ) : (
+        <div className="flex">{newEncounterButton}</div>
+      )}
 
       {isLoading ? (
-        <Stack spacing={2}>
-          <Skeleton height={96} variant="rectangular" />
-          <Skeleton height={96} variant="rectangular" />
-        </Stack>
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24" />
+        </div>
       ) : null}
 
-      {isError ? <Alert severity="error">Failed to load encounters.</Alert> : null}
+      {isError ? (
+        <Alert variant="destructive">
+          <AlertDescription>Failed to load encounters.</AlertDescription>
+        </Alert>
+      ) : null}
 
       {!isLoading && !isError && encounters.length === 0 && (
-        <Alert severity="info">
-          {isOwner ? (
-            <>
-              No encounters yet. Click <strong>New encounter</strong> to get started.
-            </>
-          ) : (
-            'No encounters in this campaign yet.'
-          )}
+        <Alert variant="info">
+          <AlertDescription>
+            {isOwner ? (
+              <>
+                No encounters yet. Click <strong>New encounter</strong> to get started.
+              </>
+            ) : (
+              'No encounters in this campaign yet.'
+            )}
+          </AlertDescription>
         </Alert>
       )}
 
@@ -149,43 +157,63 @@ export const EncounterListSection: FC<EncounterListSectionProps> = ({
         />
       )}
 
-      <Dialog fullWidth maxWidth="sm" onClose={handleCreateClose} open={createOpen}>
-        <DialogTitle>New encounter</DialogTitle>
+      <Dialog
+        onOpenChange={nextOpen => {
+          if (!nextOpen) {
+            handleCreateClose();
+          }
+        }}
+        open={createOpen}
+      >
         <DialogContent>
-          <Box sx={{ pt: 1 }}>
-            <TextField
-              fullWidth
-              label="Encounter name"
+          <DialogHeader>
+            <DialogTitle>New encounter</DialogTitle>
+          </DialogHeader>
+          <Field>
+            <FieldLabel htmlFor={encounterNameInputId}>Encounter name</FieldLabel>
+            <Input
+              id={encounterNameInputId}
               onChange={event => {
                 setCreateDraft(event.target.value);
               }}
               placeholder="Untitled Encounter"
               value={createDraft ?? ''}
             />
-          </Box>
+          </Field>
+          <DialogFooter>
+            <Button onClick={handleCreateClose} variant="outline">
+              Cancel
+            </Button>
+            <Button disabled={createMutation.isPending} onClick={handleCreateConfirm}>
+              Create
+            </Button>
+          </DialogFooter>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCreateClose}>Cancel</Button>
-          <Button disabled={createMutation.isPending} onClick={handleCreateConfirm} variant="contained">
-            Create
-          </Button>
-        </DialogActions>
       </Dialog>
 
-      <Dialog fullWidth maxWidth="xs" onClose={handleDeleteCancel} open={pendingDeleteId !== null}>
-        <DialogTitle>Delete encounter</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2">
-            Delete <strong>{pendingDeleteEncounter?.name ?? 'this encounter'}</strong>? This cannot be undone.
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleDeleteCancel}>Cancel</Button>
-          <Button color="error" disabled={deleteMutation.isPending} onClick={handleDeleteConfirm} variant="contained">
-            Delete
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Stack>
+      <AlertDialog
+        onOpenChange={nextOpen => {
+          if (!nextOpen) {
+            handleDeleteCancel();
+          }
+        }}
+        open={pendingDeleteId !== null}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete encounter</AlertDialogTitle>
+            <AlertDialogDescription>
+              Delete <strong>{pendingDeleteEncounter?.name ?? 'this encounter'}</strong>? This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <Button disabled={deleteMutation.isPending} onClick={handleDeleteConfirm} variant="destructive">
+              Delete
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </section>
   );
 };

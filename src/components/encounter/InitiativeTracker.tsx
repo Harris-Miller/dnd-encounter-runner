@@ -1,8 +1,10 @@
-import SkipNextIcon from '@mui/icons-material/SkipNext';
-import { Box, Button, Card, CardContent, Stack, Typography } from '@mui/material';
 import * as Arr from '@ts-fns/stdlib/array';
 import * as Func from '@ts-fns/stdlib/function';
+import { SkipForwardIcon } from 'lucide-react';
 import type { FC } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { Combatant, EncounterState } from '../../types/encounterState';
 import { CombatantCard } from './CombatantCard';
@@ -29,30 +31,24 @@ export const InitiativeTracker: FC<InitiativeTrackerProps> = ({
   );
 
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Box sx={{ alignItems: 'center', display: 'flex', gap: 2, mb: 2 }}>
-          <Typography variant="h6">Initiative</Typography>
-          <Box sx={{ flexGrow: 1 }} />
-          <Typography sx={{ color: 'text.secondary' }} variant="body2">
-            Round {String(state.round)}
-          </Typography>
-          <Button
-            disabled={isAdvancing === true || Arr.isEmpty(ordered)}
-            onClick={onAdvanceTurn}
-            size="small"
-            startIcon={<SkipNextIcon />}
-            variant="contained"
-          >
+    <Card>
+      <CardHeader>
+        <CardTitle>Initiative</CardTitle>
+        <CardDescription>Round {String(state.round)}</CardDescription>
+        <CardAction>
+          <Button disabled={isAdvancing === true || Arr.isEmpty(ordered)} onClick={onAdvanceTurn} size="sm">
+            <SkipForwardIcon data-icon="inline-start" />
             Next turn
           </Button>
-        </Box>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
         {Arr.isEmpty(ordered) ? (
-          <Typography sx={{ color: 'text.secondary' }} variant="body2">
+          <p className="text-sm text-muted-foreground">
             No combatants yet. Add players and monsters to start tracking initiative.
-          </Typography>
+          </p>
         ) : (
-          <Stack spacing={1}>
+          <div className="flex flex-col gap-2">
             {Arr.map(ordered, (combatant, index) => (
               <CombatantCard
                 combatant={combatant}
@@ -62,7 +58,7 @@ export const InitiativeTracker: FC<InitiativeTrackerProps> = ({
                 selected={combatant.id === selectedCombatantId}
               />
             ))}
-          </Stack>
+          </div>
         )}
       </CardContent>
     </Card>

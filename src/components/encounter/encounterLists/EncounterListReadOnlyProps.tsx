@@ -1,6 +1,8 @@
-import { Alert, Skeleton, Stack } from '@mui/material';
 import { useNavigate } from '@tanstack/react-router';
 import type { FC } from 'react';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 
 import type { EncounterListItem } from '../../../api/encounters';
 import { EncounterCards } from './EncounterCards';
@@ -21,17 +23,25 @@ export const EncounterListReadOnly: FC<EncounterListReadOnlyProps> = ({
   const navigate = useNavigate();
 
   return (
-    <Stack spacing={2}>
+    <div className="flex flex-col gap-4">
       {isLoading ? (
-        <Stack spacing={2}>
-          <Skeleton height={96} variant="rectangular" />
-          <Skeleton height={96} variant="rectangular" />
-        </Stack>
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24" />
+        </div>
       ) : null}
 
-      {isError ? <Alert severity="error">Failed to load encounters.</Alert> : null}
+      {isError ? (
+        <Alert variant="destructive">
+          <AlertDescription>Failed to load encounters.</AlertDescription>
+        </Alert>
+      ) : null}
 
-      {!isLoading && !isError && encounters.length === 0 && <Alert severity="info">{emptyMessage}</Alert>}
+      {!isLoading && !isError && encounters.length === 0 && (
+        <Alert variant="info">
+          <AlertDescription>{emptyMessage}</AlertDescription>
+        </Alert>
+      )}
 
       {!isLoading && !isError && encounters.length > 0 && (
         <EncounterCards
@@ -41,6 +51,6 @@ export const EncounterListReadOnly: FC<EncounterListReadOnlyProps> = ({
           }}
         />
       )}
-    </Stack>
+    </div>
   );
 };

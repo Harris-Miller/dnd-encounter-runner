@@ -19,6 +19,7 @@ export default defineConfig({
     'coverage/**',
     'stuff/**',
     '.agents/**',
+    '.claude/**',
     'src/vite-env.d.ts',
     'src/types/database.gen.ts',
     'src/routeTree.gen.ts',

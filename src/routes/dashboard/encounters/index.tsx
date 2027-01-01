@@ -1,4 +1,3 @@
-import { Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import type { FC } from 'react';
@@ -11,10 +10,10 @@ const EncountersPage: FC = () => {
   const { data, isError, isLoading } = useQuery(queryEncountersList());
 
   return (
-    <Stack spacing={3}>
-      <Typography variant="h4">Encounters</Typography>
+    <div className="flex flex-col gap-6">
+      <h2 className="font-heading text-3xl font-semibold">Encounters</h2>
       <EncounterListReadOnly encounters={data ?? []} isError={isError} isLoading={isLoading} />
-    </Stack>
+    </div>
   );
 };
 

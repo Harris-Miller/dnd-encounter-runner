@@ -1,7 +1,11 @@
-import DeleteIcon from '@mui/icons-material/Delete';
-import { Box, Card, CardActionArea, CardContent, Chip, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import * as Arr from '@ts-fns/stdlib/array';
+import { Trash2Icon } from 'lucide-react';
 import type { FC } from 'react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import type { EncounterListItem } from '../../../api/encounters';
 
@@ -19,48 +23,47 @@ interface EncounterCardsProps {
 }
 
 export const EncounterCards: FC<EncounterCardsProps> = ({ encounters, onDeleteRequest, onSelectEncounter }) => (
-  <Stack spacing={2}>
+  <div className="flex flex-col gap-4">
     {Arr.map(encounters, encounter => (
-      <Card key={encounter.id} variant="outlined">
-        <Box sx={{ alignItems: 'center', display: 'flex' }}>
-          <CardActionArea
-            onClick={() => {
-              onSelectEncounter(encounter.id);
-            }}
-            sx={{ flexGrow: 1 }}
-          >
-            <CardContent>
-              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 0.5 }}>
-                <Typography variant="h6">{encounter.name}</Typography>
-                <Chip
-                  color={encounter.active ? 'success' : 'default'}
-                  label={encounter.active ? 'Active' : 'Inactive'}
-                  size="small"
-                />
-              </Stack>
-              <Typography sx={{ color: 'text.secondary' }} variant="body2">
-                Round {String(encounter.round)} · {String(encounter.combatantCount)} combatant
-                {encounter.combatantCount === 1 ? '' : 's'} · Updated {formatTimestamp(encounter.updatedAt)}
-              </Typography>
-            </CardContent>
-          </CardActionArea>
-          {onDeleteRequest != null ? (
-            <Box sx={{ pr: 1 }}>
-              <Tooltip title="Delete encounter">
-                <IconButton
+      <Card className="flex-row items-center gap-2 py-0 pr-2" key={encounter.id}>
+        <button
+          className="flex min-w-0 grow flex-col items-start gap-1 p-4 text-left hover:bg-muted/50"
+          onClick={() => {
+            onSelectEncounter(encounter.id);
+          }}
+          type="button"
+        >
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-heading text-lg font-medium">{encounter.name}</span>
+            <Badge variant={encounter.active ? 'success' : 'secondary'}>
+              {encounter.active ? 'Active' : 'Inactive'}
+            </Badge>
+          </span>
+          <span className="text-sm text-muted-foreground">
+            Round {String(encounter.round)} · {String(encounter.combatantCount)} combatant
+            {encounter.combatantCount === 1 ? '' : 's'} · Updated {formatTimestamp(encounter.updatedAt)}
+          </span>
+        </button>
+        {onDeleteRequest != null ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
                   aria-label="Delete encounter"
-                  color="error"
                   onClick={() => {
                     onDeleteRequest(encounter.id);
                   }}
-                >
-                  <DeleteIcon />
-                </IconButton>
-              </Tooltip>
-            </Box>
-          ) : null}
-        </Box>
+                  size="icon"
+                  variant="destructive"
+                />
+              }
+            >
+              <Trash2Icon />
+            </TooltipTrigger>
+            <TooltipContent>Delete encounter</TooltipContent>
+          </Tooltip>
+        ) : null}
       </Card>
     ))}
-  </Stack>
+  </div>
 );

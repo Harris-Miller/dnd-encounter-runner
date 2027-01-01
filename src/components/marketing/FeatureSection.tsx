@@ -1,5 +1,6 @@
-import { Box, Container, Grid, Stack, Typography } from '@mui/material';
 import type { FC } from 'react';
+
+import { cn } from '@/lib/utils';
 
 import { PlaceholderImage } from './PlaceholderImage';
 
@@ -9,41 +10,17 @@ interface FeatureSectionProps {
   title: string;
 }
 
-export const FeatureSection: FC<FeatureSectionProps> = ({ description, imagePosition, title }) => {
-  const textContent = (
-    <Stack spacing={2} sx={{ justifyContent: 'center' }}>
-      <Typography component="h3" variant="h4">
-        {title}
-      </Typography>
-      <Typography color="text.secondary" variant="body1">
-        {description}
-      </Typography>
-    </Stack>
-  );
-
-  const imageContent = <PlaceholderImage label={`${title} screenshot`} />;
-
-  return (
-    <Box sx={{ py: { md: 6, xs: 4 } }}>
-      <Container maxWidth="lg">
-        <Grid container spacing={4} sx={{ alignItems: 'center' }}>
-          {imagePosition === 'left' ? (
-            <>
-              <Grid size={{ md: 6, xs: 12 }}>{imageContent}</Grid>
-              <Grid size={{ md: 6, xs: 12 }}>{textContent}</Grid>
-            </>
-          ) : (
-            <>
-              <Grid size={{ md: 6, xs: 12 }} sx={{ order: { md: 1, xs: 2 } }}>
-                {textContent}
-              </Grid>
-              <Grid size={{ md: 6, xs: 12 }} sx={{ order: { md: 2, xs: 1 } }}>
-                {imageContent}
-              </Grid>
-            </>
-          )}
-        </Grid>
-      </Container>
-    </Box>
-  );
-};
+export const FeatureSection: FC<FeatureSectionProps> = ({ description, imagePosition, title }) => (
+  <section className="py-8 md:py-12">
+    <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 md:grid-cols-2">
+      <div className={cn('flex flex-col justify-center gap-4', imagePosition === 'left' && 'md:order-2')}>
+        <h3 className="font-heading text-2xl font-semibold md:text-3xl">{title}</h3>
+        <p className="text-muted-foreground">{description}</p>
+      </div>
+      <PlaceholderImage
+        className={cn('order-first', imagePosition === 'left' ? 'md:order-1' : 'md:order-2')}
+        label={`${title} screenshot`}
+      />
+    </div>
+  </section>
+);

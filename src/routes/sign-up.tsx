@@ -1,10 +1,19 @@
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import { Box, Button, Container, IconButton, InputAdornment, Paper, TextField, Typography } from '@mui/material';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { FC } from 'react';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import {
+  PasswordInput,
+  PasswordInputGroup,
+  PasswordInputInput,
+  PasswordInputTrigger,
+} from '@/components/ui/password-input';
 
 import { mutateSignUpWithPassword } from '../api/auth';
 import { FullScreenCenter } from '../components/FullScreenCenter';
@@ -15,6 +24,10 @@ const MINIMUM_PASSWORD_LENGTH = 6;
 
 const SignUpComponent: FC = () => {
   const navigate = useNavigate();
+  const displayNameInputId = useId();
+  const emailInputId = useId();
+  const passwordInputId = useId();
+  const confirmPasswordInputId = useId();
 
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -47,103 +60,98 @@ const SignUpComponent: FC = () => {
 
   const confirmPasswordError = confirmPassword !== '' && !doPasswordsMatch;
 
-  const passwordFieldType = showPasswords ? 'text' : 'password';
-  const passwordVisibilityAdornment = (
-    <InputAdornment position="end">
-      <IconButton
-        aria-label={showPasswords ? 'Hide password' : 'Show password'}
-        edge="end"
-        onClick={() => {
-          setShowPasswords(previousShowPasswords => !previousShowPasswords);
-        }}
-      >
-        {showPasswords ? <VisibilityOff /> : <Visibility />}
-      </IconButton>
-    </InputAdornment>
-  );
-
   return (
     <FullScreenCenter>
-      <Container maxWidth="sm">
-        <Paper elevation={6} sx={{ alignItems: 'center', display: 'flex', flexDirection: 'column', padding: '24px' }}>
-          <Typography sx={{ alignItems: 'center', display: 'flex', marginBottom: '24px' }} variant="h3">
-            DnD Encounter Runner
-          </Typography>
-          <Typography sx={{ marginBottom: '24px' }} variant="h5">
-            Create Account
-          </Typography>
-          {signUpMutation.isError ? (
-            <Typography color="error" sx={{ marginBottom: '16px' }}>
-              {signUpMutation.error.message}
-            </Typography>
-          ) : null}
-          <Box
-            component="form"
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl">DnD Encounter Runner</CardTitle>
+          <CardDescription>Create Account</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form
             onSubmit={event => {
               event.preventDefault();
               handleSignUp();
             }}
-            sx={{ width: '100%' }}
           >
-            <TextField
-              fullWidth
-              label="Display Name"
-              margin="dense"
-              onChange={event => {
-                setDisplayName(event.target.value);
-              }}
-              type="text"
-              value={displayName}
-              variant="standard"
-            />
-            <TextField
-              fullWidth
-              label="Email"
-              margin="dense"
-              onChange={event => {
-                setEmail(event.target.value);
-              }}
-              type="email"
-              value={email}
-              variant="standard"
-            />
-            <TextField
-              fullWidth
-              helperText={`Must be at least ${MINIMUM_PASSWORD_LENGTH} characters`}
-              label="Password"
-              margin="dense"
-              onChange={event => {
-                setPassword(event.target.value);
-              }}
-              slotProps={{ input: { endAdornment: passwordVisibilityAdornment } }}
-              type={passwordFieldType}
-              value={password}
-              variant="standard"
-            />
-            <TextField
-              error={confirmPasswordError}
-              fullWidth
-              helperText={confirmPasswordError ? 'Passwords do not match' : ' '}
-              label="Confirm password"
-              margin="dense"
-              onChange={event => {
-                setConfirmPassword(event.target.value);
-              }}
-              slotProps={{ input: { endAdornment: passwordVisibilityAdornment } }}
-              sx={{ marginBottom: '16px' }}
-              type={passwordFieldType}
-              value={confirmPassword}
-              variant="standard"
-            />
-            <Button disabled={isSubmitDisabled} fullWidth type="submit" variant="contained">
-              Create account
-            </Button>
-          </Box>
-          <Typography sx={{ marginTop: '16px' }} variant="body2">
+            <FieldGroup>
+              {signUpMutation.isError ? (
+                <Alert variant="destructive">
+                  <AlertDescription>{signUpMutation.error.message}</AlertDescription>
+                </Alert>
+              ) : null}
+              <Field>
+                <FieldLabel htmlFor={displayNameInputId}>Display Name</FieldLabel>
+                <Input
+                  id={displayNameInputId}
+                  onChange={event => {
+                    setDisplayName(event.target.value);
+                  }}
+                  type="text"
+                  value={displayName}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={emailInputId}>Email</FieldLabel>
+                <Input
+                  id={emailInputId}
+                  onChange={event => {
+                    setEmail(event.target.value);
+                  }}
+                  type="email"
+                  value={email}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={passwordInputId}>Password</FieldLabel>
+                <PasswordInput onVisibleChange={setShowPasswords} visible={showPasswords}>
+                  <PasswordInputGroup>
+                    <PasswordInputInput
+                      autoComplete="new-password"
+                      id={passwordInputId}
+                      onChange={event => {
+                        setPassword(event.target.value);
+                      }}
+                      value={password}
+                    />
+                    <PasswordInputTrigger />
+                  </PasswordInputGroup>
+                </PasswordInput>
+                <FieldDescription>Must be at least {MINIMUM_PASSWORD_LENGTH} characters</FieldDescription>
+              </Field>
+              <Field invalid={confirmPasswordError}>
+                <FieldLabel htmlFor={confirmPasswordInputId}>Confirm password</FieldLabel>
+                <PasswordInput
+                  invalid={confirmPasswordError}
+                  onVisibleChange={setShowPasswords}
+                  visible={showPasswords}
+                >
+                  <PasswordInputGroup>
+                    <PasswordInputInput
+                      autoComplete="new-password"
+                      id={confirmPasswordInputId}
+                      onChange={event => {
+                        setConfirmPassword(event.target.value);
+                      }}
+                      value={confirmPassword}
+                    />
+                    <PasswordInputTrigger />
+                  </PasswordInputGroup>
+                </PasswordInput>
+                {confirmPasswordError ? <FieldError>Passwords do not match</FieldError> : null}
+              </Field>
+              <Button disabled={isSubmitDisabled} type="submit">
+                Create account
+              </Button>
+            </FieldGroup>
+          </form>
+        </CardContent>
+        <CardFooter className="justify-center text-sm">
+          <p>
             Already have an account? <RouterLink to="/sign-in">Sign in</RouterLink>
-          </Typography>
-        </Paper>
-      </Container>
+          </p>
+        </CardFooter>
+      </Card>
     </FullScreenCenter>
   );
 };

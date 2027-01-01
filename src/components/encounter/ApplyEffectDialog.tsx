@@ -1,27 +1,32 @@
-import {
-  Autocomplete,
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControlLabel,
-  MenuItem,
-  Stack,
-  Switch,
-  Tab,
-  Tabs,
-  TextField,
-  Typography,
-} from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import * as Arr from '@ts-fns/stdlib/array';
 import * as Func from '@ts-fns/stdlib/function';
 import * as Obj from '@ts-fns/stdlib/object';
 import * as Str from '@ts-fns/stdlib/string';
-import { useMemo, useState } from 'react';
-import type { FC, SyntheticEvent } from 'react';
+import { useId, useMemo, useState } from 'react';
+import type { FC } from 'react';
+import { match } from 'ts-pattern';
+
+import { Button } from '@/components/ui/button';
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from '@/components/ui/combobox';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
 
 import { queryMagicItemsSearch } from '../../api/magicItems';
 import type { MagicItemSummary } from '../../api/magicItems';
@@ -38,6 +43,8 @@ import type {
   TriggerEvent,
 } from '../../types/encounterState';
 import { STANDARD_CONDITION_IDS, TRIGGER_EVENT_TYPES } from '../../types/encounterState';
+import { OptionSelect } from '../OptionSelect';
+import type { SelectOption } from '../OptionSelect';
 
 type Source = 'condition' | 'custom' | 'item' | 'spell';
 
@@ -76,6 +83,23 @@ const TICK_ON_OPTIONS: { label: string; value: TickOn }[] = [
   { label: 'End of owner turn', value: 'end_of_owner_turn' },
   { label: 'Start of round', value: 'start_of_round' },
   { label: 'End of round', value: 'end_of_round' },
+];
+
+const DAMAGE_TYPE_OPTIONS: SelectOption[] = Arr.map(COMMON_DAMAGE_TYPES, damageType => ({
+  label: damageType,
+  value: damageType,
+}));
+
+const DESCRIPTOR_KIND_OPTIONS: SelectOption[] = Func.pipe(
+  DESCRIPTOR_KIND_LABELS,
+  Obj.entries,
+  Arr.map(([value, label]: [string, string]): SelectOption => ({ label, value })),
+);
+
+const EXPIRY_KIND_OPTIONS: { label: string; value: EffectExpiry['kind'] }[] = [
+  { label: 'Never', value: 'never' },
+  { label: 'End of combat', value: 'end_of_combat' },
+  { label: 'After N rounds', value: 'after_rounds' },
 ];
 
 const sourceToSourceType = (source: Source): EffectSource =>
@@ -147,6 +171,8 @@ export interface ApplyEffectDialogProps {
 }
 
 export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combatantName, onClose, onConfirm, open }) => {
+  const fieldId = useId();
+  const triggersAnchor = useComboboxAnchor();
   const [source, setSource] = useState<Source>('condition');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -166,6 +192,10 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
   const items = itemsQuery.data ?? [];
   const spells = spellsQuery.data ?? [];
   const conditions = useMemo(() => getAllConditions(), []);
+  const conditionOptions = useMemo<SelectOption[]>(
+    () => Arr.map(conditions, condition => ({ label: condition.name, value: condition.id })),
+    [conditions],
+  );
 
   const resetForm = () => {
     setSource('condition');
@@ -183,7 +213,14 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
     setSelectedSpell(null);
   };
 
-  const handleSourceChange = (_event: SyntheticEvent, nextSource: Source) => {
+  const handleSourceChange = (nextSourceValue: unknown) => {
+    const nextSource = match(nextSourceValue)
+      .returnType<Source>()
+      .with('condition', 'custom', 'item', 'spell', value => value)
+      .otherwise(() => {
+        throw new Error(`Unexpected effect source: ${String(nextSourceValue)}`);
+      });
+
     setSource(nextSource);
     setRefId(null);
     setSelectedItem(null);
@@ -225,7 +262,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
     setDescriptorForm(current => ({ ...current, conditionId: next, kind: 'condition' }));
   };
 
-  const handleItemSelect = (_event: SyntheticEvent, item: MagicItemSummary | null) => {
+  const handleItemSelect = (item: MagicItemSummary | null) => {
     setSelectedItem(item);
     if (item == null) {
       setRefId(null);
@@ -235,7 +272,7 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
     setRefId(item.id);
   };
 
-  const handleSpellSelect = (_event: SyntheticEvent, spell: null | SpellSummary) => {
+  const handleSpellSelect = (spell: null | SpellSummary) => {
     setSelectedSpell(spell);
     if (spell == null) {
       setRefId(null);
@@ -304,255 +341,307 @@ export const ApplyEffectDialog: FC<ApplyEffectDialogProps> = ({ buildId, combata
   };
 
   return (
-    <Dialog fullWidth maxWidth="sm" onClose={handleClose} open={open}>
-      <DialogTitle>Apply effect to {combatantName}</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} sx={{ pt: 1 }}>
-          <Tabs onChange={handleSourceChange} value={source} variant="fullWidth">
-            <Tab label="Condition" value="condition" />
-            <Tab label="Item" value="item" />
-            <Tab label="Spell" value="spell" />
-            <Tab label="Custom" value="custom" />
+    <Dialog
+      onOpenChange={nextOpen => {
+        if (!nextOpen) {
+          handleClose();
+        }
+      }}
+      open={open}
+    >
+      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto" size="lg">
+        <DialogHeader>
+          <DialogTitle>Apply effect to {combatantName}</DialogTitle>
+        </DialogHeader>
+        <FieldGroup>
+          <Tabs onValueChange={handleSourceChange} value={source}>
+            <TabsList className="w-full">
+              <TabsTrigger value="condition">Condition</TabsTrigger>
+              <TabsTrigger value="item">Item</TabsTrigger>
+              <TabsTrigger value="spell">Spell</TabsTrigger>
+              <TabsTrigger value="custom">Custom</TabsTrigger>
+            </TabsList>
           </Tabs>
 
           {source === 'condition' && (
-            <TextField
-              label="Standard condition"
-              onChange={event => {
-                const next = event.target.value;
-                if (Arr.includes(STANDARD_CONDITION_IDS, next as StandardCondition)) {
-                  handleConditionSelect(next as StandardCondition);
-                }
-              }}
-              select
-              value={conditionId}
-            >
-              {Arr.map(conditions, condition => (
-                <MenuItem key={condition.id} value={condition.id}>
-                  {condition.name}
-                </MenuItem>
-              ))}
-            </TextField>
+            <Field>
+              <FieldLabel htmlFor={`${fieldId}-source-condition`}>Standard condition</FieldLabel>
+              <OptionSelect
+                id={`${fieldId}-source-condition`}
+                onValueChange={next => {
+                  if (Arr.includes(STANDARD_CONDITION_IDS, next as StandardCondition)) {
+                    handleConditionSelect(next as StandardCondition);
+                  }
+                }}
+                options={conditionOptions}
+                value={conditionId}
+              />
+            </Field>
           )}
 
           {source === 'item' && (
-            <Autocomplete
-              filterOptions={candidates => candidates}
-              getOptionLabel={option => option.name}
-              loading={itemsQuery.isFetching}
-              onChange={handleItemSelect}
-              onInputChange={(_event, value) => {
-                setItemSearch(value);
-              }}
-              options={items}
-              renderInput={params => <TextField {...params} label="Magic item" />}
-              value={selectedItem}
-            />
+            <Field>
+              <FieldLabel htmlFor={`${fieldId}-item`}>Magic item</FieldLabel>
+              <Combobox
+                filter={null}
+                isItemEqualToValue={(item: MagicItemSummary, value: MagicItemSummary) => item.id === value.id}
+                items={items}
+                itemToStringLabel={(item: MagicItemSummary) => item.name}
+                onInputValueChange={nextSearch => {
+                  setItemSearch(nextSearch);
+                }}
+                onValueChange={handleItemSelect}
+                value={selectedItem}
+              >
+                <ComboboxInput id={`${fieldId}-item`} placeholder="Search magic items" showClear />
+                <ComboboxContent>
+                  <ComboboxEmpty>{itemsQuery.isFetching ? 'Searching…' : 'No magic items found.'}</ComboboxEmpty>
+                  <ComboboxList>
+                    {(item: MagicItemSummary) => (
+                      <ComboboxItem key={item.id} value={item}>
+                        {item.name}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </Field>
           )}
 
           {source === 'spell' && (
-            <Autocomplete
-              filterOptions={candidates => candidates}
-              getOptionLabel={option => option.name}
-              loading={spellsQuery.isFetching}
-              onChange={handleSpellSelect}
-              onInputChange={(_event, value) => {
-                setSpellSearch(value);
-              }}
-              options={spells}
-              renderInput={params => <TextField {...params} label="Spell" />}
-              value={selectedSpell}
-            />
+            <Field>
+              <FieldLabel htmlFor={`${fieldId}-spell`}>Spell</FieldLabel>
+              <Combobox
+                filter={null}
+                isItemEqualToValue={(spell: SpellSummary, value: SpellSummary) => spell.id === value.id}
+                items={spells}
+                itemToStringLabel={(spell: SpellSummary) => spell.name}
+                onInputValueChange={nextSearch => {
+                  setSpellSearch(nextSearch);
+                }}
+                onValueChange={handleSpellSelect}
+                value={selectedSpell}
+              >
+                <ComboboxInput id={`${fieldId}-spell`} placeholder="Search spells" showClear />
+                <ComboboxContent>
+                  <ComboboxEmpty>{spellsQuery.isFetching ? 'Searching…' : 'No spells found.'}</ComboboxEmpty>
+                  <ComboboxList>
+                    {(spell: SpellSummary) => (
+                      <ComboboxItem key={spell.id} value={spell}>
+                        {spell.name}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </Field>
           )}
 
-          <TextField
-            label="Effect name"
-            onChange={event => {
-              setName(event.target.value);
-            }}
-            value={name}
-          />
+          <Field>
+            <FieldLabel htmlFor={`${fieldId}-name`}>Effect name</FieldLabel>
+            <Input
+              id={`${fieldId}-name`}
+              onChange={event => {
+                setName(event.target.value);
+              }}
+              value={name}
+            />
+          </Field>
 
-          <TextField
-            label="Description"
-            multiline
-            onChange={event => {
-              setDescription(event.target.value);
-            }}
-            rows={2}
-            value={description}
-          />
+          <Field>
+            <FieldLabel htmlFor={`${fieldId}-description`}>Description</FieldLabel>
+            <Textarea
+              id={`${fieldId}-description`}
+              onChange={event => {
+                setDescription(event.target.value);
+              }}
+              rows={2}
+              value={description}
+            />
+          </Field>
 
-          <TextField
-            label="Effect type"
-            onChange={event => {
-              const next = event.target.value as DescriptorKind;
-              setDescriptorForm(current => ({ ...current, kind: next }));
-            }}
-            select
-            value={descriptorForm.kind}
-          >
-            {Func.pipe(
-              DESCRIPTOR_KIND_LABELS,
-              Obj.entries,
-              Arr.map(([value, label]) => (
-                <MenuItem key={value} value={value}>
-                  {label}
-                </MenuItem>
-              )),
-            )}
-          </TextField>
+          <Field>
+            <FieldLabel htmlFor={`${fieldId}-kind`}>Effect type</FieldLabel>
+            <OptionSelect
+              id={`${fieldId}-kind`}
+              onValueChange={next => {
+                setDescriptorForm(current => ({ ...current, kind: next as DescriptorKind }));
+              }}
+              options={DESCRIPTOR_KIND_OPTIONS}
+              value={descriptorForm.kind}
+            />
+          </Field>
 
           {(descriptorForm.kind === 'damage_resistance' ||
             descriptorForm.kind === 'damage_immunity' ||
             descriptorForm.kind === 'damage_vulnerability') && (
-            <TextField
-              label="Damage type"
-              onChange={event => {
-                setDescriptorForm(current => ({ ...current, damageType: event.target.value }));
-              }}
-              select
-              value={descriptorForm.damageType}
-            >
-              {Arr.map(COMMON_DAMAGE_TYPES, type => (
-                <MenuItem key={type} value={type}>
-                  {type}
-                </MenuItem>
-              ))}
-            </TextField>
+            <Field>
+              <FieldLabel htmlFor={`${fieldId}-damage-type`}>Damage type</FieldLabel>
+              <OptionSelect
+                id={`${fieldId}-damage-type`}
+                onValueChange={damageType => {
+                  setDescriptorForm(current => ({ ...current, damageType }));
+                }}
+                options={DAMAGE_TYPE_OPTIONS}
+                value={descriptorForm.damageType}
+              />
+            </Field>
           )}
 
           {descriptorForm.kind === 'condition' && (
-            <TextField
-              label="Standard condition"
-              onChange={event => {
-                const next = event.target.value as StandardCondition;
-                setDescriptorForm(current => ({ ...current, conditionId: next }));
-              }}
-              select
-              value={descriptorForm.conditionId}
-            >
-              {Arr.map(conditions, condition => (
-                <MenuItem key={condition.id} value={condition.id}>
-                  {condition.name}
-                </MenuItem>
-              ))}
-            </TextField>
+            <Field>
+              <FieldLabel htmlFor={`${fieldId}-descriptor-condition`}>Standard condition</FieldLabel>
+              <OptionSelect
+                id={`${fieldId}-descriptor-condition`}
+                onValueChange={next => {
+                  setDescriptorForm(current => ({ ...current, conditionId: next as StandardCondition }));
+                }}
+                options={conditionOptions}
+                value={descriptorForm.conditionId}
+              />
+            </Field>
           )}
 
           {descriptorForm.kind === 'concentration' && (
-            <TextField
-              label="Concentrated spell"
-              onChange={event => {
-                setDescriptorForm(current => ({ ...current, spellName: event.target.value }));
-              }}
-              value={descriptorForm.spellName}
-            />
+            <Field>
+              <FieldLabel htmlFor={`${fieldId}-concentration-spell`}>Concentrated spell</FieldLabel>
+              <Input
+                id={`${fieldId}-concentration-spell`}
+                onChange={event => {
+                  setDescriptorForm(current => ({ ...current, spellName: event.target.value }));
+                }}
+                value={descriptorForm.spellName}
+              />
+            </Field>
           )}
 
           {descriptorForm.kind === 'reaction_available' && (
-            <Stack spacing={2}>
-              <TextField
-                label="Reaction name"
-                onChange={event => {
-                  setDescriptorForm(current => ({ ...current, reactionName: event.target.value }));
-                }}
-                value={descriptorForm.reactionName}
-              />
-              <TextField
-                label="Prompt to DM"
-                onChange={event => {
-                  setDescriptorForm(current => ({ ...current, reactionPrompt: event.target.value }));
-                }}
-                value={descriptorForm.reactionPrompt}
-              />
-              <Autocomplete
-                getOptionLabel={option => option}
-                multiple
-                onChange={(_event, value) => {
-                  setDescriptorForm(current => ({ ...current, reactionTriggers: value }));
-                }}
-                options={[...TRIGGER_EVENT_TYPES]}
-                renderInput={params => <TextField {...params} label="Triggers on" />}
-                value={descriptorForm.reactionTriggers}
-              />
-            </Stack>
+            <>
+              <Field>
+                <FieldLabel htmlFor={`${fieldId}-reaction-name`}>Reaction name</FieldLabel>
+                <Input
+                  id={`${fieldId}-reaction-name`}
+                  onChange={event => {
+                    setDescriptorForm(current => ({ ...current, reactionName: event.target.value }));
+                  }}
+                  value={descriptorForm.reactionName}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={`${fieldId}-reaction-prompt`}>Prompt to DM</FieldLabel>
+                <Input
+                  id={`${fieldId}-reaction-prompt`}
+                  onChange={event => {
+                    setDescriptorForm(current => ({ ...current, reactionPrompt: event.target.value }));
+                  }}
+                  value={descriptorForm.reactionPrompt}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={`${fieldId}-reaction-triggers`}>Triggers on</FieldLabel>
+                <Combobox
+                  items={[...TRIGGER_EVENT_TYPES]}
+                  multiple
+                  onValueChange={(reactionTriggers: TriggerEvent[]) => {
+                    setDescriptorForm(current => ({ ...current, reactionTriggers }));
+                  }}
+                  value={descriptorForm.reactionTriggers}
+                >
+                  <ComboboxChips ref={triggersAnchor}>
+                    <ComboboxValue>
+                      {(reactionTriggers: TriggerEvent[]) => (
+                        <>
+                          {Arr.map(reactionTriggers, trigger => (
+                            <ComboboxChip key={trigger}>{trigger}</ComboboxChip>
+                          ))}
+                          <ComboboxChipsInput id={`${fieldId}-reaction-triggers`} />
+                        </>
+                      )}
+                    </ComboboxValue>
+                  </ComboboxChips>
+                  <ComboboxContent anchor={triggersAnchor}>
+                    <ComboboxEmpty>No triggers found.</ComboboxEmpty>
+                    <ComboboxList>
+                      {(trigger: TriggerEvent) => (
+                        <ComboboxItem key={trigger} value={trigger}>
+                          {trigger}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxList>
+                  </ComboboxContent>
+                </Combobox>
+              </Field>
+            </>
           )}
 
           {descriptorForm.kind === 'custom' && (
-            <TextField
-              label="Custom descriptor"
-              onChange={event => {
-                setDescriptorForm(current => ({ ...current, customDescriptor: event.target.value }));
-              }}
-              value={descriptorForm.customDescriptor}
-            />
+            <Field>
+              <FieldLabel htmlFor={`${fieldId}-custom-descriptor`}>Custom descriptor</FieldLabel>
+              <Input
+                id={`${fieldId}-custom-descriptor`}
+                onChange={event => {
+                  setDescriptorForm(current => ({ ...current, customDescriptor: event.target.value }));
+                }}
+                value={descriptorForm.customDescriptor}
+              />
+            </Field>
           )}
 
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: '1fr 1fr' }}>
-            <TextField
-              label="Expires"
-              onChange={event => {
-                setExpiryKind(event.target.value as EffectExpiry['kind']);
-              }}
-              select
-              value={expiryKind}
-            >
-              <MenuItem value="never">Never</MenuItem>
-              <MenuItem value="end_of_combat">End of combat</MenuItem>
-              <MenuItem value="after_rounds">After N rounds</MenuItem>
-            </TextField>
+          <div className="grid grid-cols-2 gap-4">
+            <Field>
+              <FieldLabel htmlFor={`${fieldId}-expiry`}>Expires</FieldLabel>
+              <OptionSelect
+                id={`${fieldId}-expiry`}
+                onValueChange={next => {
+                  setExpiryKind(next as EffectExpiry['kind']);
+                }}
+                options={EXPIRY_KIND_OPTIONS}
+                value={expiryKind}
+              />
+            </Field>
             {expiryKind === 'after_rounds' && (
-              <TextField
-                label="Rounds"
-                onChange={event => {
-                  setExpiryRounds(event.target.value);
-                }}
-                type="number"
-                value={expiryRounds}
-              />
+              <Field>
+                <FieldLabel htmlFor={`${fieldId}-expiry-rounds`}>Rounds</FieldLabel>
+                <Input
+                  id={`${fieldId}-expiry-rounds`}
+                  onChange={event => {
+                    setExpiryRounds(event.target.value);
+                  }}
+                  type="number"
+                  value={expiryRounds}
+                />
+              </Field>
             )}
-          </Box>
+          </div>
 
-          <TextField
-            label="Tick on"
-            onChange={event => {
-              setTickOn(event.target.value as TickOn);
-            }}
-            select
-            value={tickOn}
-          >
-            {Arr.map(TICK_ON_OPTIONS, option => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </TextField>
+          <Field>
+            <FieldLabel htmlFor={`${fieldId}-tick-on`}>Tick on</FieldLabel>
+            <OptionSelect
+              id={`${fieldId}-tick-on`}
+              onValueChange={next => {
+                setTickOn(next as TickOn);
+              }}
+              options={TICK_ON_OPTIONS}
+              value={tickOn}
+            />
+          </Field>
 
-          <FormControlLabel
-            control={
-              <Switch
-                checked={notifyOn.length > 0}
-                disabled
-                onChange={() => {
-                  /* derived from descriptor */
-                }}
-              />
-            }
-            label={
-              <Typography sx={{ color: 'text.secondary' }} variant="body2">
-                Will notify the DM on: {Arr.isEmpty(notifyOn) ? 'no automatic triggers' : Arr.join(notifyOn, ', ')}
-              </Typography>
-            }
-          />
-        </Stack>
+          <Field orientation="horizontal">
+            <Switch checked={notifyOn.length > 0} disabled id={`${fieldId}-notify`} />
+            <FieldLabel className="font-normal text-muted-foreground" htmlFor={`${fieldId}-notify`}>
+              Will notify the DM on: {Arr.isEmpty(notifyOn) ? 'no automatic triggers' : Arr.join(notifyOn, ', ')}
+            </FieldLabel>
+          </Field>
+        </FieldGroup>
+        <DialogFooter>
+          <Button onClick={handleClose} variant="outline">
+            Cancel
+          </Button>
+          <Button disabled={!canConfirm} onClick={handleConfirm}>
+            Apply
+          </Button>
+        </DialogFooter>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose}>Cancel</Button>
-        <Button disabled={!canConfirm} onClick={handleConfirm} variant="contained">
-          Apply
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 };

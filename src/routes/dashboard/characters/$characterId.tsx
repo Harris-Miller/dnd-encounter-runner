@@ -1,10 +1,12 @@
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { Alert, Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { createFileRoute, getRouteApi, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, getRouteApi, Link, useNavigate } from '@tanstack/react-router';
+import { ArrowLeftIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import type { FC } from 'react';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 
 import type { Character } from '../../../api/characters';
 import { mutateDeleteCharacter, mutateUpdateCharacter, queryCharacter } from '../../../api/characters';
@@ -16,7 +18,6 @@ import {
 } from '../../../components/characters/characterForm';
 import type { CharacterFormValues } from '../../../components/characters/characterForm';
 import { CharacterFormFields } from '../../../components/characters/CharacterFormFields';
-import { RouterLink } from '../../../components/RouterLink';
 import { queryClient } from '../../../queryClient';
 import { fetchQueryOrNotFound } from '../../../utils/fetchQueryOrNotFound';
 
@@ -58,16 +59,20 @@ const CharacterEditForm: FC<CharacterEditFormProps> = ({ character, characterId 
 
   return (
     <>
-      <Typography variant="h4">{character.name}</Typography>
+      <h2 className="font-heading text-3xl font-semibold">{character.name}</h2>
 
       <CharacterFormFields disabled={updateMutation.isPending} onChange={setForm} values={form} />
 
-      <Box sx={{ display: 'flex', gap: 2 }}>
-        <Button disabled={!formValid || !isDirty || updateMutation.isPending} onClick={handleSave} variant="contained">
+      <div className="flex items-center gap-4">
+        <Button disabled={!formValid || !isDirty || updateMutation.isPending} onClick={handleSave}>
           Save changes
         </Button>
-        {updateMutation.isError ? <Alert severity="error">Failed to save character.</Alert> : null}
-      </Box>
+        {updateMutation.isError ? (
+          <Alert variant="destructive">
+            <AlertDescription>Failed to save character.</AlertDescription>
+          </Alert>
+        ) : null}
+      </div>
     </>
   );
 };
@@ -93,42 +98,44 @@ const CharacterDetailPage: FC = () => {
 
   if (isLoading) {
     return (
-      <Stack spacing={3}>
-        <Skeleton height={40} variant="text" width={200} />
-        <Skeleton height={320} variant="rectangular" />
-      </Stack>
+      <div className="flex flex-col gap-6">
+        <Skeleton className="h-10 w-52" />
+        <Skeleton className="h-80" />
+      </div>
     );
   }
 
   if (isError || data == null) {
     return (
-      <Stack spacing={2}>
-        <Alert severity="error">Character not found or failed to load.</Alert>
-        <Button component={RouterLink} to="/dashboard/characters" variant="outlined">
+      <div className="flex flex-col items-start gap-4">
+        <Alert variant="destructive">
+          <AlertDescription>Character not found or failed to load.</AlertDescription>
+        </Alert>
+        <Button nativeButton={false} render={<Link to="/dashboard/characters" />} variant="outline">
           Back to characters
         </Button>
-      </Stack>
+      </div>
     );
   }
 
   return (
-    <Stack spacing={3}>
-      <Box sx={{ alignItems: 'center', display: 'flex', gap: 2 }}>
-        <Button component={RouterLink} startIcon={<ArrowBackIcon />} to="/dashboard/characters" variant="text">
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-4">
+        <Button nativeButton={false} render={<Link to="/dashboard/characters" />} variant="ghost">
+          <ArrowLeftIcon data-icon="inline-start" />
           Characters
         </Button>
-        <Box sx={{ flexGrow: 1 }} />
         <Button
-          color="error"
+          className="ml-auto"
           onClick={() => {
             setDeleteOpen(true);
           }}
-          startIcon={<DeleteIcon />}
-          variant="outlined"
+          variant="destructive"
         >
+          <Trash2Icon data-icon="inline-start" />
           Delete
         </Button>
-      </Box>
+      </div>
 
       <CharacterEditForm character={data} characterId={characterId} key={`${data.id}-${data.updatedAt}`} />
 
@@ -141,7 +148,7 @@ const CharacterDetailPage: FC = () => {
         onConfirm={handleDeleteConfirm}
         open={deleteOpen}
       />
-    </Stack>
+    </div>
   );
 };
 

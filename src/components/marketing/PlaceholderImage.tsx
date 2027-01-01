@@ -1,24 +1,14 @@
-import { Box, Typography } from '@mui/material';
 import type { FC } from 'react';
 
+import { cn } from '@/lib/utils';
+
 interface PlaceholderImageProps {
+  className?: string;
   label?: string;
 }
 
-export const PlaceholderImage: FC<PlaceholderImageProps> = ({ label = 'Screenshot placeholder' }) => (
-  <Box
-    sx={{
-      alignItems: 'center',
-      aspectRatio: '16 / 9',
-      bgcolor: 'action.hover',
-      borderRadius: 2,
-      display: 'flex',
-      justifyContent: 'center',
-      width: '100%',
-    }}
-  >
-    <Typography color="text.secondary" variant="body2">
-      {label}
-    </Typography>
-  </Box>
+export const PlaceholderImage: FC<PlaceholderImageProps> = ({ className, label = 'Screenshot placeholder' }) => (
+  <div className={cn('flex aspect-video w-full items-center justify-center rounded-xl bg-muted', className)}>
+    <span className="text-sm text-muted-foreground">{label}</span>
+  </div>
 );

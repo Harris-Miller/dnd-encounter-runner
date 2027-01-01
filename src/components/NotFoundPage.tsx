@@ -1,21 +1,18 @@
-import { Box, Button, Typography } from '@mui/material';
+import { Link } from '@tanstack/react-router';
 import type { FC } from 'react';
 
+import { Button } from '@/components/ui/button';
+
 import { FullScreenCenter } from './FullScreenCenter';
-import { RouterLink } from './RouterLink';
 
 export const NotFoundPage: FC = () => (
   <FullScreenCenter>
-    <Box sx={{ px: 2, textAlign: 'center' }}>
-      <Typography component="h1" sx={{ fontWeight: 700, mb: 1 }} variant="h3">
-        404
-      </Typography>
-      <Typography color="text.secondary" sx={{ mb: 3 }} variant="body1">
-        This page does not exist or the resource could not be found.
-      </Typography>
-      <Button component={RouterLink} to="/" variant="contained">
+    <div className="flex flex-col items-center gap-3 px-4 text-center">
+      <h1 className="font-heading text-5xl font-bold">404</h1>
+      <p className="text-muted-foreground">This page does not exist or the resource could not be found.</p>
+      <Button className="mt-3" nativeButton={false} render={<Link to="/" />}>
         Go home
       </Button>
-    </Box>
+    </div>
   </FullScreenCenter>
 );

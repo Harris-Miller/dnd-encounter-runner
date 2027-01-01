@@ -1,6 +1,7 @@
-import { CircularProgress } from '@mui/material';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import type { FC } from 'react';
+
+import { Spinner } from '@/components/ui/spinner';
 
 import { FullScreenCenter } from './components/FullScreenCenter';
 import { NotFoundPage } from './components/NotFoundPage';
@@ -15,7 +16,7 @@ const router = createRouter({
   defaultNotFoundComponent: NotFoundPage,
   defaultPendingComponent: () => (
     <FullScreenCenter>
-      <CircularProgress />
+      <Spinner className="size-8" />
     </FullScreenCenter>
   ),
   routeTree,

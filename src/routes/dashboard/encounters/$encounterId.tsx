@@ -1,26 +1,18 @@
-import AddIcon from '@mui/icons-material/Add';
-import EditIcon from '@mui/icons-material/Edit';
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Skeleton,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi } from '@tanstack/react-router';
 import * as Obj from '@ts-fns/stdlib/object';
 import * as Set from '@ts-fns/stdlib/set';
-import { useState } from 'react';
+import { PencilIcon, PlusIcon } from 'lucide-react';
+import { useId, useState } from 'react';
 import type { FC } from 'react';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 
 import {
   mutateSetEncounterActive,
@@ -42,6 +34,7 @@ const routeApi = getRouteApi('/dashboard/encounters/$encounterId');
 
 const EncounterPage: FC = () => {
   const { encounterId } = routeApi.useParams();
+  const encounterNameInputId = useId();
   const { data, isError, isLoading } = useQuery(queryEncounter(encounterId));
   const setNameMutation = useMutation({
     ...mutateSetEncounterName,
@@ -87,15 +80,19 @@ const EncounterPage: FC = () => {
 
   if (isLoading) {
     return (
-      <Stack spacing={2}>
-        <Skeleton height={48} variant="rectangular" />
-        <Skeleton height={240} variant="rectangular" />
-      </Stack>
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-12" />
+        <Skeleton className="h-60" />
+      </div>
     );
   }
 
   if (isError || data == null) {
-    return <Alert severity="error">Encounter not found.</Alert>;
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>Encounter not found.</AlertDescription>
+      </Alert>
+    );
   }
 
   const handleRenameOpen = () => {
@@ -126,41 +123,41 @@ const EncounterPage: FC = () => {
   };
 
   return (
-    <Stack spacing={3}>
-      <Box>
-        <Typography sx={{ mb: 1 }} variant="body2">
-          <RouterLink to="/dashboard/encounters">Back to encounters</RouterLink>
-        </Typography>
-        <Box sx={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-          <Typography variant="h4">{data.name}</Typography>
-          <IconButton onClick={handleRenameOpen} size="small">
-            <EditIcon />
-          </IconButton>
-          <Chip
-            color={data.active ? 'success' : 'default'}
-            label={data.active ? 'Active' : 'Inactive'}
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <RouterLink className="text-sm" to="/dashboard/encounters">
+          Back to encounters
+        </RouterLink>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="font-heading text-3xl font-semibold">{data.name}</h2>
+          <Button aria-label="Rename encounter" onClick={handleRenameOpen} size="icon-sm" variant="ghost">
+            <PencilIcon />
+          </Button>
+          <Badge
+            render={<button aria-label={data.active ? 'Deactivate encounter' : 'Activate encounter'} type="button" />}
             onClick={handleToggleActive}
-            size="small"
-          />
-          <Box sx={{ flexGrow: 1 }} />
-          <Typography sx={{ color: 'text.secondary' }} variant="body2">
+            variant={data.active ? 'success' : 'secondary'}
+          >
+            {data.active ? 'Active' : 'Inactive'}
+          </Badge>
+          <span className="ml-auto text-sm text-muted-foreground">
             Round {String(data.state.round)} · Turn {String(data.state.turnIndex + 1)} of{' '}
             {String(data.state.initiativeOrder.length)}
-          </Typography>
-        </Box>
-      </Box>
+          </span>
+        </div>
+      </div>
 
-      <Box>
+      <div>
         <Button
           onClick={() => {
             setAddCombatantOpen(true);
           }}
-          startIcon={<AddIcon />}
-          variant="outlined"
+          variant="outline"
         >
+          <PlusIcon data-icon="inline-start" />
           Add combatant
         </Button>
-      </Box>
+      </div>
 
       <InitiativeTracker
         isAdvancing={applyTransform.isPending}
@@ -236,28 +233,37 @@ const EncounterPage: FC = () => {
         }}
       />
 
-      <Dialog fullWidth maxWidth="sm" onClose={handleRenameClose} open={renameOpen}>
-        <DialogTitle>Rename Encounter</DialogTitle>
+      <Dialog
+        onOpenChange={nextOpen => {
+          if (!nextOpen) {
+            handleRenameClose();
+          }
+        }}
+        open={renameOpen}
+      >
         <DialogContent>
-          <Box sx={{ pt: 1 }}>
-            <TextField
-              fullWidth
-              label="Encounter name"
+          <DialogHeader>
+            <DialogTitle>Rename Encounter</DialogTitle>
+          </DialogHeader>
+          <Field>
+            <FieldLabel htmlFor={encounterNameInputId}>Encounter name</FieldLabel>
+            <Input
+              id={encounterNameInputId}
               onChange={event => {
                 setRenameDraft(event.target.value);
               }}
               value={renameDraft ?? ''}
             />
-          </Box>
+          </Field>
+          <DialogFooter>
+            <Button onClick={handleRenameClose} variant="outline">
+              Cancel
+            </Button>
+            <Button onClick={handleRenameConfirm}>Save</Button>
+          </DialogFooter>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleRenameClose}>Cancel</Button>
-          <Button onClick={handleRenameConfirm} variant="contained">
-            Save
-          </Button>
-        </DialogActions>
       </Dialog>
-    </Stack>
+    </div>
   );
 };
 

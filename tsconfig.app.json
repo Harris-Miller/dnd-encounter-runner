@@ -21,6 +21,10 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
     "noUncheckedIndexedAccess": true,
+    /* Aliases */
+    "paths": {
+      "@/*": ["./src/*"]
+    },
     /* Types */
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"]
   },

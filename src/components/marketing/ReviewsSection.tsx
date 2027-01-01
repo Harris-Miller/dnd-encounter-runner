@@ -1,4 +1,3 @@
-import { Box, Container, Grid, Typography } from '@mui/material';
 import * as Arr from '@ts-fns/stdlib/array';
 import { useMemo } from 'react';
 import type { FC } from 'react';
@@ -11,23 +10,17 @@ export const ReviewsSection: FC = () => {
   const displayedReviews = useMemo(() => pickLandingReviews(LANDING_REVIEWERS), []);
 
   return (
-    <Box
-      sx={{
-        py: { md: 8, xs: 6 },
-      }}
-    >
-      <Container maxWidth="lg">
-        <Typography component="h3" sx={{ fontWeight: 700, mb: 4, textAlign: 'center' }} variant="h4">
+    <section className="py-12 md:py-16">
+      <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4">
+        <h3 className="text-center font-heading text-2xl font-bold md:text-3xl">
           Dungeon Masters love Encounter Runner!
-        </Typography>
-        <Grid container spacing={2}>
+        </h3>
+        <div className="grid gap-4 md:grid-cols-2">
           {Arr.map(displayedReviews, review => (
-            <Grid key={review.id} size={{ md: 6, xs: 12 }}>
-              <ReviewCard review={review} />
-            </Grid>
+            <ReviewCard key={review.id} review={review} />
           ))}
-        </Grid>
-      </Container>
-    </Box>
+        </div>
+      </div>
+    </section>
   );
 };

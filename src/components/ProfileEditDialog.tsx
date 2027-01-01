@@ -1,20 +1,17 @@
-import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
-import {
-  Avatar,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
-import type { ChangeEvent, FC, MouseEvent } from 'react';
+import * as Arr from '@ts-fns/stdlib/array';
+import { CameraIcon, UserIcon } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
+import type { ChangeEvent, FC } from 'react';
+import { match, P } from 'ts-pattern';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 import { uploadAvatar } from '../api/avatar';
 import {
@@ -38,6 +35,7 @@ type ProfileEditFormProps = {
 
 const ProfileEditForm: FC<ProfileEditFormProps> = ({ onClose, userProfile }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const nameInputId = useId();
 
   const [draftName, setDraftName] = useState(userProfile.name ?? '');
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
@@ -79,12 +77,16 @@ const ProfileEditForm: FC<ProfileEditFormProps> = ({ onClose, userProfile }) => 
     return resolveProfileAvatarUrl({ ...userProfile, avatar_source: draftAvatarSource }, userProfile);
   })();
 
-  const handleAvatarSourceChange = (_event: MouseEvent<HTMLElement>, nextAvatarSource: null | ProfileAvatarSource) => {
-    if (nextAvatarSource == null) {
-      return;
-    }
-
-    setDraftAvatarSource(nextAvatarSource);
+  const handleAvatarSourceChange = (groupValue: string[]) => {
+    match(groupValue)
+      .with([P.union('oauth', 'uploaded')], ([nextAvatarSource]) => {
+        setDraftAvatarSource(nextAvatarSource);
+      })
+      // Pressing the selected item again empties the group; keep the current source.
+      .with([], () => undefined)
+      .otherwise(() => {
+        throw new Error(`Unexpected avatar source selection: ${Arr.join(groupValue, ', ')}`);
+      });
   };
 
   const handlePhotoButtonClick = () => {
@@ -145,51 +147,55 @@ const ProfileEditForm: FC<ProfileEditFormProps> = ({ onClose, userProfile }) => 
 
   return (
     <>
-      <DialogContent>
-        {mutationError != null ? (
-          <Typography color="error" sx={{ mb: 2 }}>
-            {mutationError}
-          </Typography>
-        ) : null}
-        <Stack spacing={2} sx={{ alignItems: 'center', mb: 2 }}>
-          <Avatar alt={trimmedName} src={previewAvatarUrl} sx={{ height: 96, width: 96 }} />
-          <input accept="image/*" hidden onChange={handleFileChange} ref={fileInputRef} type="file" />
-          <Button onClick={handlePhotoButtonClick} startIcon={<PhotoCameraIcon />} variant="outlined">
-            Change photo
-          </Button>
-          <ToggleButtonGroup
-            color="primary"
-            exclusive
-            onChange={handleAvatarSourceChange}
-            size="small"
-            value={draftAvatarSource}
-          >
-            <ToggleButton value="oauth">OAuth</ToggleButton>
-            <ToggleButton disabled={!hasUploadedAvatar} value="uploaded">
-              Uploaded
-            </ToggleButton>
-          </ToggleButtonGroup>
-        </Stack>
-        <TextField
+      {mutationError != null ? (
+        <Alert variant="destructive">
+          <AlertDescription>{mutationError}</AlertDescription>
+        </Alert>
+      ) : null}
+      <div className="flex flex-col items-center gap-4">
+        <Avatar className="size-24">
+          <AvatarImage alt={trimmedName} src={previewAvatarUrl} />
+          <AvatarFallback>
+            <UserIcon className="size-10" />
+          </AvatarFallback>
+        </Avatar>
+        <input accept="image/*" hidden onChange={handleFileChange} ref={fileInputRef} type="file" />
+        <Button onClick={handlePhotoButtonClick} variant="outline">
+          <CameraIcon data-icon="inline-start" />
+          Change photo
+        </Button>
+        <ToggleGroup
+          aria-label="Avatar source"
+          onValueChange={handleAvatarSourceChange}
+          spacing={0}
+          value={[draftAvatarSource]}
+          variant="outline"
+        >
+          <ToggleGroupItem value="oauth">OAuth</ToggleGroupItem>
+          <ToggleGroupItem disabled={!hasUploadedAvatar} value="uploaded">
+            Uploaded
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+      <Field>
+        <FieldLabel htmlFor={nameInputId}>Name</FieldLabel>
+        <Input
           autoFocus
-          fullWidth
-          label="Name"
-          margin="dense"
+          id={nameInputId}
           onChange={event => {
             setDraftName(event.target.value);
           }}
           value={draftName}
-          variant="standard"
         />
-      </DialogContent>
-      <DialogActions>
-        <Button disabled={isPending} onClick={handleCancel}>
+      </Field>
+      <DialogFooter>
+        <Button disabled={isPending} onClick={handleCancel} variant="outline">
           Cancel
         </Button>
-        <Button disabled={!isNameValid || isPending} onClick={handleUpdate} variant="contained">
+        <Button disabled={!isNameValid || isPending} onClick={handleUpdate}>
           Update
         </Button>
-      </DialogActions>
+      </DialogFooter>
     </>
   );
 };
@@ -204,14 +210,25 @@ export const ProfileEditDialog: FC<ProfileEditDialogProps> = ({ onClose, open })
   const userProfile = open ? userProfileQuery.data : null;
 
   return (
-    <Dialog fullWidth maxWidth="sm" onClose={handleCancel} open={open}>
-      <DialogTitle>Edit Profile</DialogTitle>
-      {userProfileQuery.isError ? (
-        <DialogContent>
-          <Typography color="error">{userProfileQuery.error.message}</Typography>
-        </DialogContent>
-      ) : null}
-      {userProfile != null ? <ProfileEditForm onClose={onClose} userProfile={userProfile} /> : null}
+    <Dialog
+      onOpenChange={nextOpen => {
+        if (!nextOpen) {
+          handleCancel();
+        }
+      }}
+      open={open}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Edit Profile</DialogTitle>
+        </DialogHeader>
+        {userProfileQuery.isError ? (
+          <Alert variant="destructive">
+            <AlertDescription>{userProfileQuery.error.message}</AlertDescription>
+          </Alert>
+        ) : null}
+        {userProfile != null ? <ProfileEditForm onClose={onClose} userProfile={userProfile} /> : null}
+      </DialogContent>
     </Dialog>
   );
 };

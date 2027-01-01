@@ -1,4 +1,3 @@
-import { Box, Container } from '@mui/material';
 import { Outlet } from '@tanstack/react-router';
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 
@@ -12,11 +11,9 @@ export const AppLayout: FC<PropsWithChildren<AppLayoutProps>> = ({ children, hea
   return (
     <>
       {header}
-      <Box component="main" sx={{ flexGrow: 1 }}>
-        <Container maxWidth="xl" sx={{ marginTop: 9 }}>
-          {content}
-        </Container>
-      </Box>
+      <main className="grow">
+        <div className="mx-auto w-full max-w-screen-2xl px-4 py-6 sm:px-6">{content}</div>
+      </main>
     </>
   );
 };

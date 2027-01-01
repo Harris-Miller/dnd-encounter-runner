@@ -9,8 +9,10 @@
 - format changed files with `pnpm run fmt <paths>`. Before finishing a code change, run `CI=1 pnpm run local-ci` and fix any failures. Type checking and linting must pass with zero errors and zero warnings.
 - type all react function components with `FC`
 - use React's `PropsWithChildren` utility type for components that accept child components
-- give each form control an accessible name. Use MUI's `label` prop or associate a visible label with the control. Use `aria-label` for a search or filter input without a visible label.
-- use MUI palette tokens for colors that follow the active theme. Define shared colors in `src/themes/`.
+- give each form control an accessible name. Pair it with a visible `FieldLabel htmlFor` (ids from `useId`). Use `aria-label` for a search or filter input without a visible label.
+- use semantic Tailwind tokens (`bg-background`, `text-muted-foreground`, `bg-success`, …) for colors that follow the active theme. Define shared colors as CSS variables in `src/index.css`.
+- build UI from shadcn.io components in `src/components/ui/`, added only from the `@shadcnio` registry with `pnpm dlx shadcn@latest add @shadcnio/base/<name> --dry-run` first. Then edit the added files until `pnpm run lint` and `pnpm run fmt` pass. Setup and gotchas: `docs/adr/0007-shadcn-io-components-on-tailwind.md`.
+- import `src/components/ui/*` and `cn` through the `@/` alias (`@/components/ui/button`, `@/lib/utils`)
 - exclude file extensions when importing typescript files in `src/`; under `db/`, use explicit `.ts` extensions on relative imports so Node can execute those modules natively (see `tsconfig.node.json`)
 - take an immutable value approach to all code
 - throw descriptive errors instead of silently returning when encountering invalid state or missing data

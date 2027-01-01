@@ -1,30 +1,30 @@
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardActionArea,
-  CardContent,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Skeleton,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import * as Arr from '@ts-fns/stdlib/array';
-import { useState } from 'react';
+import { PlusIcon, Trash2Icon } from 'lucide-react';
+import { useId, useState } from 'react';
 import type { FC } from 'react';
 
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+
 import { mutateCreateCampaign, mutateDeleteCampaign, queryCampaignsList } from '../../../api/campaigns';
+import { RouterLink } from '../../../components/RouterLink';
 import { queryClient } from '../../../queryClient';
 
 const formatTimestamp = (raw: string): string => {
@@ -36,6 +36,7 @@ const formatTimestamp = (raw: string): string => {
 
 const CampaignsPage: FC = () => {
   const navigate = useNavigate();
+  const campaignNameInputId = useId();
   const { data, isError, isLoading } = useQuery(queryCampaignsList);
   const createMutation = useMutation(mutateCreateCampaign);
   const deleteMutation = useMutation(mutateDeleteCampaign);
@@ -94,108 +95,129 @@ const CampaignsPage: FC = () => {
   })();
 
   return (
-    <Stack spacing={3}>
-      <Box sx={{ alignItems: 'center', display: 'flex', gap: 2 }}>
-        <Typography variant="h4">Campaigns</Typography>
-        <Box sx={{ flexGrow: 1 }} />
-        <Button onClick={handleCreateOpen} startIcon={<AddIcon />} variant="contained">
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-4">
+        <h2 className="font-heading text-3xl font-semibold">Campaigns</h2>
+        <Button className="ml-auto" onClick={handleCreateOpen}>
+          <PlusIcon data-icon="inline-start" />
           New campaign
         </Button>
-      </Box>
+      </div>
 
       {isLoading ? (
-        <Stack spacing={2}>
-          <Skeleton height={96} variant="rectangular" />
-          <Skeleton height={96} variant="rectangular" />
-        </Stack>
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24" />
+        </div>
       ) : null}
 
-      {isError ? <Alert severity="error">Failed to load campaigns.</Alert> : null}
+      {isError ? (
+        <Alert variant="destructive">
+          <AlertDescription>Failed to load campaigns.</AlertDescription>
+        </Alert>
+      ) : null}
 
       {!isLoading && !isError && campaigns.length === 0 && (
-        <Alert severity="info">
-          No campaigns yet. Click <strong>New campaign</strong> to get started.
+        <Alert variant="info">
+          <AlertDescription>
+            No campaigns yet. Click <strong>New campaign</strong> to get started.
+          </AlertDescription>
         </Alert>
       )}
 
       {!isLoading && !isError && campaigns.length > 0 && (
-        <Stack spacing={2}>
+        <div className="flex flex-col gap-4">
           {Arr.map(campaigns, campaign => (
-            <Card key={campaign.id} variant="outlined">
-              <Box sx={{ alignItems: 'center', display: 'flex' }}>
-                <CardActionArea
-                  onClick={() => {
-                    navigate({ params: { campaignId: campaign.id }, to: '/dashboard/campaigns/$campaignId' });
-                  }}
-                  sx={{ flexGrow: 1 }}
-                >
-                  <CardContent>
-                    <Typography sx={{ mb: 0.5 }} variant="h6">
-                      {campaign.name}
-                    </Typography>
-                    <Typography sx={{ color: 'text.secondary' }} variant="body2">
-                      Updated {formatTimestamp(campaign.updatedAt)}
-                    </Typography>
-                  </CardContent>
-                </CardActionArea>
-                <Box sx={{ pr: 1 }}>
-                  <Tooltip title="Delete campaign">
-                    <IconButton
+            <Card className="flex-row items-center gap-2 py-0 pr-2" key={campaign.id}>
+              <RouterLink
+                className="flex min-w-0 grow flex-col gap-1 p-4 text-foreground hover:bg-muted/50 hover:no-underline"
+                params={{ campaignId: campaign.id }}
+                to="/dashboard/campaigns/$campaignId"
+              >
+                <span className="font-heading text-lg font-medium">{campaign.name}</span>
+                <span className="text-sm text-muted-foreground">Updated {formatTimestamp(campaign.updatedAt)}</span>
+              </RouterLink>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
                       aria-label="Delete campaign"
-                      color="error"
                       onClick={() => {
                         handleDeleteRequest(campaign.id);
                       }}
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                  </Tooltip>
-                </Box>
-              </Box>
+                      size="icon"
+                      variant="destructive"
+                    />
+                  }
+                >
+                  <Trash2Icon />
+                </TooltipTrigger>
+                <TooltipContent>Delete campaign</TooltipContent>
+              </Tooltip>
             </Card>
           ))}
-        </Stack>
+        </div>
       )}
 
-      <Dialog fullWidth maxWidth="sm" onClose={handleCreateClose} open={createOpen}>
-        <DialogTitle>New campaign</DialogTitle>
+      <Dialog
+        onOpenChange={nextOpen => {
+          if (!nextOpen) {
+            handleCreateClose();
+          }
+        }}
+        open={createOpen}
+      >
         <DialogContent>
-          <Box sx={{ pt: 1 }}>
-            <TextField
-              fullWidth
-              label="Campaign name"
+          <DialogHeader>
+            <DialogTitle>New campaign</DialogTitle>
+          </DialogHeader>
+          <Field>
+            <FieldLabel htmlFor={campaignNameInputId}>Campaign name</FieldLabel>
+            <Input
+              id={campaignNameInputId}
               onChange={event => {
                 setCreateDraft(event.target.value);
               }}
               placeholder="Untitled Campaign"
               value={createDraft ?? ''}
             />
-          </Box>
+          </Field>
+          <DialogFooter>
+            <Button onClick={handleCreateClose} variant="outline">
+              Cancel
+            </Button>
+            <Button disabled={createMutation.isPending} onClick={handleCreateConfirm}>
+              Create
+            </Button>
+          </DialogFooter>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCreateClose}>Cancel</Button>
-          <Button disabled={createMutation.isPending} onClick={handleCreateConfirm} variant="contained">
-            Create
-          </Button>
-        </DialogActions>
       </Dialog>
 
-      <Dialog fullWidth maxWidth="xs" onClose={handleDeleteCancel} open={pendingDeleteId !== null}>
-        <DialogTitle>Delete campaign</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2">
-            Delete <strong>{pendingDeleteCampaign?.name ?? 'this campaign'}</strong>? All encounters in this campaign
-            will also be deleted. Characters will be unlinked but not deleted.
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleDeleteCancel}>Cancel</Button>
-          <Button color="error" disabled={deleteMutation.isPending} onClick={handleDeleteConfirm} variant="contained">
-            Delete
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Stack>
+      <AlertDialog
+        onOpenChange={nextOpen => {
+          if (!nextOpen) {
+            handleDeleteCancel();
+          }
+        }}
+        open={pendingDeleteId !== null}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete campaign</AlertDialogTitle>
+            <AlertDialogDescription>
+              Delete <strong>{pendingDeleteCampaign?.name ?? 'this campaign'}</strong>? All encounters in this campaign
+              will also be deleted. Characters will be unlinked but not deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <Button disabled={deleteMutation.isPending} onClick={handleDeleteConfirm} variant="destructive">
+              Delete
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 };
 

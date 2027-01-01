@@ -1,21 +1,15 @@
-import AddIcon from '@mui/icons-material/Add';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardActionArea,
-  CardContent,
-  Chip,
-  Skeleton,
-  Stack,
-  Typography,
-} from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi, notFound } from '@tanstack/react-router';
 import * as Arr from '@ts-fns/stdlib/array';
+import { PlusIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { FC } from 'react';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 import { mutateJoinCampaignViaInvite, queryInviteCampaign, queryMyCharactersWithCampaign } from '../../../api/invites';
 import { RouterLink } from '../../../components/RouterLink';
@@ -37,35 +31,45 @@ const InvitePage: FC = () => {
 
   if (inviteCampaignQuery.isLoading || charactersQuery.isLoading) {
     return (
-      <Stack spacing={2}>
-        <Skeleton height={48} variant="rectangular" />
-        <Skeleton height={240} variant="rectangular" />
-      </Stack>
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-12" />
+        <Skeleton className="h-60" />
+      </div>
     );
   }
 
   if (inviteCampaignQuery.isError) {
-    return <Alert severity="error">Failed to load invite.</Alert>;
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>Failed to load invite.</AlertDescription>
+      </Alert>
+    );
   }
 
   const inviteCampaign = inviteCampaignQuery.data;
 
   if (inviteCampaign == null) {
-    return <Alert severity="error">This invite link is invalid or has expired.</Alert>;
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>This invite link is invalid or has expired.</AlertDescription>
+      </Alert>
+    );
   }
 
   if (joinedCampaignId != null) {
     return (
-      <Stack spacing={3}>
-        <Alert severity="success">
-          You joined <strong>{inviteCampaign.name}</strong>!
+      <div className="flex flex-col gap-6">
+        <Alert variant="success">
+          <AlertDescription>
+            You joined <strong>{inviteCampaign.name}</strong>!
+          </AlertDescription>
         </Alert>
-        <Box>
+        <div>
           <RouterLink params={{ campaignId: joinedCampaignId }} to="/dashboard/campaigns/$campaignId">
             View campaign
           </RouterLink>
-        </Box>
-      </Stack>
+        </div>
+      </div>
     );
   }
 
@@ -82,69 +86,69 @@ const InvitePage: FC = () => {
     );
   };
 
+  const characterStats = (character: (typeof characters)[number]) =>
+    `Level ${String(character.level)} · AC ${String(character.armorClass)} · ${String(character.maxHitPoints)} HP`;
+
   return (
-    <Stack spacing={4}>
-      <Box>
-        <Typography variant="h4">Join {inviteCampaign.name}</Typography>
-        <Typography sx={{ color: 'text.secondary', mt: 1 }} variant="body2">
-          Select a character to add to this campaign.
-        </Typography>
-      </Box>
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-2">
+        <h2 className="font-heading text-3xl font-semibold">Join {inviteCampaign.name}</h2>
+        <p className="text-sm text-muted-foreground">Select a character to add to this campaign.</p>
+      </div>
 
-      {joinMutation.isError ? <Alert severity="error">{joinMutation.error.message}</Alert> : null}
+      {joinMutation.isError ? (
+        <Alert variant="destructive">
+          <AlertDescription>{joinMutation.error.message}</AlertDescription>
+        </Alert>
+      ) : null}
 
-      {charactersQuery.isError ? <Alert severity="error">Failed to load characters.</Alert> : null}
+      {charactersQuery.isError ? (
+        <Alert variant="destructive">
+          <AlertDescription>Failed to load characters.</AlertDescription>
+        </Alert>
+      ) : null}
 
       {characters.length === 0 ? (
-        <Alert severity="info">You don&apos;t have any characters yet.</Alert>
+        <Alert variant="info">
+          <AlertDescription>You don&apos;t have any characters yet.</AlertDescription>
+        </Alert>
       ) : (
-        <Stack spacing={2}>
-          {Arr.map(characters, character => {
-            const isInCampaign = character.campaignName != null;
-
-            return (
-              <Card key={character.id} sx={{ opacity: isInCampaign ? 0.7 : 1 }} variant="outlined">
-                {isInCampaign ? (
-                  <CardContent>
-                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 0.5 }}>
-                      <Typography variant="h6">{character.name}</Typography>
-                      <Chip label={`In campaign: ${character.campaignName}`} size="small" variant="outlined" />
-                    </Stack>
-                    <Typography sx={{ color: 'text.secondary' }} variant="body2">
-                      Level {String(character.level)} · AC {String(character.armorClass)} ·{' '}
-                      {String(character.maxHitPoints)} HP
-                    </Typography>
-                  </CardContent>
-                ) : (
-                  <CardActionArea
-                    disabled={joinMutation.isPending}
-                    onClick={() => {
-                      handleJoinWithCharacter(character.id);
-                    }}
-                  >
-                    <CardContent>
-                      <Typography sx={{ mb: 0.5 }} variant="h6">
-                        {character.name}
-                      </Typography>
-                      <Typography sx={{ color: 'text.secondary' }} variant="body2">
-                        Level {String(character.level)} · AC {String(character.armorClass)} ·{' '}
-                        {String(character.maxHitPoints)} HP
-                      </Typography>
-                    </CardContent>
-                  </CardActionArea>
-                )}
+        <div className="flex flex-col gap-4">
+          {Arr.map(characters, character =>
+            character.campaignName != null ? (
+              <Card className="gap-1 px-4 opacity-70" key={character.id}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-heading text-lg font-medium">{character.name}</span>
+                  <Badge variant="outline">In campaign: {character.campaignName}</Badge>
+                </div>
+                <span className="text-sm text-muted-foreground">{characterStats(character)}</span>
               </Card>
-            );
-          })}
-        </Stack>
+            ) : (
+              <Card className="p-0" key={character.id}>
+                <button
+                  className="flex flex-col items-start gap-1 p-4 text-left hover:bg-muted/50 disabled:pointer-events-none disabled:opacity-50"
+                  disabled={joinMutation.isPending}
+                  onClick={() => {
+                    handleJoinWithCharacter(character.id);
+                  }}
+                  type="button"
+                >
+                  <span className="font-heading text-lg font-medium">{character.name}</span>
+                  <span className="text-sm text-muted-foreground">{characterStats(character)}</span>
+                </button>
+              </Card>
+            ),
+          )}
+        </div>
       )}
 
-      <Box>
-        <Button disabled startIcon={<AddIcon />} variant="outlined">
+      <div>
+        <Button disabled variant="outline">
+          <PlusIcon data-icon="inline-start" />
           Create a new Character
         </Button>
-      </Box>
-    </Stack>
+      </div>
+    </div>
   );
 };
 
